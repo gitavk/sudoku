@@ -5,6 +5,7 @@
 | [features.md](features.md) | Feature specification with acceptance criteria |
 | [architecture.md](architecture.md) | Crates, modules, data model, event loop, storage, testing |
 | [milestones.md](milestones.md) | Roadmap M0-M7 with task checklists and the Rust concepts each one teaches |
+| [tickets/](tickets/README.md) | Small, ordered implementation tickets with completion checks |
 | [learning-notes.md](learning-notes.md) | Personal notes on what was learned in each milestone |
 | [decisions/](decisions/README.md) | Architecture decision records (ADRs) |
 
