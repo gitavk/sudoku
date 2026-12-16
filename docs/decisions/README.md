@@ -6,6 +6,7 @@ One short file per significant decision. Do not edit an accepted record to chang
 |-----|-------|--------|
 | [0001](0001-tui-stack-ratatui-crossterm.md) | TUI stack: ratatui and crossterm | Accepted |
 | [0002](0002-local-storage-json-serde.md) | Local storage: JSON with serde | Accepted |
+| [0003](0003-ai-agent-rules.md) | Strict rules for AI agents | Accepted |
 
 ## Template
 

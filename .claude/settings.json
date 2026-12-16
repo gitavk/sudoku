@@ -1,0 +1,67 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(just ci)",
+      "Bash(just test:*)",
+      "Bash(just check)",
+      "Bash(cargo clippy:*)",
+      "Bash(cargo test:*)",
+      "Bash(cargo fmt --check)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "ask": [
+      "Edit(src/**)",
+      "Write(src/**)",
+      "Edit(Cargo.toml)",
+      "Write(Cargo.toml)",
+      "Edit(Cargo.lock)",
+      "Write(Cargo.lock)",
+      "Edit(justfile)",
+      "Write(justfile)",
+      "Edit(.github/**)",
+      "Write(.github/**)",
+      "Edit(.githooks/**)",
+      "Write(.githooks/**)",
+      "Edit(.claude/**)",
+      "Write(.claude/**)",
+      "Edit(.cursor/**)",
+      "Write(.cursor/**)",
+      "Edit(docs/decisions/**)",
+      "Write(docs/decisions/**)",
+      "Edit(AGENTS.md)",
+      "Write(AGENTS.md)",
+      "Edit(CLAUDE.md)",
+      "Write(CLAUDE.md)",
+      "Edit(GEMINI.md)",
+      "Write(GEMINI.md)"
+    ],
+    "deny": [
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(git merge:*)",
+      "Bash(git rebase:*)",
+      "Bash(git tag:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git clean:*)",
+      "Bash(git checkout -- :*)",
+      "Bash(gh pr merge:*)",
+      "Bash(gh pr close:*)",
+      "Bash(gh issue close:*)",
+      "Bash(rm -rf:*)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/stop-ci.sh"
+          }
+        ]
+      }
+    ]
+  }
+}

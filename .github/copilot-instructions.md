@@ -1,0 +1,1 @@
+Read and follow `AGENTS.md` at the repository root, especially the "AI agent rules (strict)" section. Those rules are mandatory: guide only, stay inside the named ticket, run `just ci` before finishing, never commit or push unless asked.
