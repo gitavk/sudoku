@@ -1,8 +1,9 @@
 # SU-004: Restore terminal on panic
 
 **Milestone:** Project setup  
-**Status:** Todo  
-**Depends on:** [SU-003](./su-003-enter-and-restore-terminal-mode.md)
+**Depends on:** [SU-003](./su-003-enter-and-restore-terminal-mode.md)  
+**Spec:** [features.md §9](../features.md)  
+**Rust concepts:** `std::panic::take_hook` and `set_hook`, closures.
 
 ## Goal
 

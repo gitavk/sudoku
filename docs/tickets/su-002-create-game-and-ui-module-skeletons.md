@@ -1,8 +1,9 @@
 # SU-002: Create game and UI module skeletons
 
 **Milestone:** Project setup  
-**Status:** Todo  
-**Depends on:** [SU-001](./su-001-add-ratatui-and-crossterm-dependencies.md)
+**Depends on:** [SU-001](./su-001-add-ratatui-and-crossterm-dependencies.md)  
+**Spec:** [architecture.md Module layout](../architecture.md)  
+**Rust concepts:** Modules, `mod`, `pub`.
 
 ## Goal
 

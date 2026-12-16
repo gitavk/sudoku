@@ -2,12 +2,20 @@
 
 Tickets follow the project roadmap and are ordered by dependency. Complete them in ID order unless a dependency says otherwise. Each ticket ends with a test or working checkpoint.
 
-Source of truth: [features](../features.md) and [milestones](../milestones.md).
+Source of truth: [features](../features.md), [architecture](../architecture.md) and [milestones](../milestones.md).
+
+## Rules
+
+- Every ticket ends with `just ci` green, locally and in GitHub Actions (set up in SU-000).
+- The last ticket of each milestone (SU-005, SU-012, SU-018, SU-024, SU-030, SU-035, SU-043, SU-047) also ticks the boxes in `milestones.md` and updates the status table in the root `README.md`.
+- Status lives only in the table below. Update it when a ticket starts or finishes.
+- Add each crate in the ticket that first needs it.
 
 All tickets are **Todo**; implementation has not started.
 
 | ID | Milestone | Ticket | Status |
 |---|---|---|---|
+| [SU-000](./su-000-add-github-actions-ci.md) | Project setup | Add GitHub Actions CI | Todo |
 | [SU-001](./su-001-add-ratatui-and-crossterm-dependencies.md) | Project setup | Add Ratatui and Crossterm dependencies | Todo |
 | [SU-002](./su-002-create-game-and-ui-module-skeletons.md) | Project setup | Create game and UI module skeletons | Todo |
 | [SU-003](./su-003-enter-and-restore-terminal-mode.md) | Project setup | Enter and restore terminal mode | Todo |
@@ -36,22 +44,24 @@ All tickets are **Todo**; implementation has not started.
 | [SU-026](./su-026-highlight-matching-digits-and-conflicts.md) | Gameplay features | Highlight matching digits and conflicts | Todo |
 | [SU-027](./su-027-show-covered-digit-bar.md) | Gameplay features | Show covered digit bar | Todo |
 | [SU-028](./su-028-add-three-use-hint-behavior.md) | Gameplay features | Add three-use hint behavior | Todo |
-| [SU-029](./su-029-display-remaining-hints.md) | Gameplay features | Display remaining hints | Todo |
+| [SU-029](./su-029-display-game-header.md) | Gameplay features | Display game header | Todo |
 | [SU-030](./su-030-add-game-timer-and-pause.md) | Gameplay features | Add game timer and pause | Todo |
 | [SU-031](./su-031-add-main-menu-and-screen-states.md) | Menu and game flow | Add main menu and screen states | Todo |
 | [SU-032](./su-032-add-difficulty-picker-and-new-game.md) | Menu and game flow | Add difficulty picker and new game | Todo |
 | [SU-033](./su-033-add-win-results-screen.md) | Menu and game flow | Add win results screen | Todo |
-| [SU-034](./su-034-return-to-menu-and-confirm-abandonment.md) | Menu and game flow | Return to menu and confirm abandonment | Todo |
+| [SU-034](./su-034-confirm-before-returning-to-menu.md) | Menu and game flow | Confirm before returning to menu | Todo |
 | [SU-035](./su-035-complete-multi-game-session-flow.md) | Menu and game flow | Complete multi-game session flow | Todo |
 | [SU-036](./su-036-add-serializable-save-data-types.md) | Persistence and dashboard | Add serializable save data types | Todo |
 | [SU-037](./su-037-locate-local-save-file.md) | Persistence and dashboard | Locate local save file | Todo |
 | [SU-038](./su-038-load-and-save-json-data.md) | Persistence and dashboard | Load and save JSON data | Todo |
 | [SU-039](./su-039-write-saves-atomically.md) | Persistence and dashboard | Write saves atomically | Todo |
 | [SU-040](./su-040-handle-missing-and-corrupt-saves.md) | Persistence and dashboard | Handle missing and corrupt saves | Todo |
-| [SU-041](./su-041-resume-saved-game.md) | Persistence and dashboard | Resume saved game | Todo |
+| [SU-041](./su-041-save-game-in-progress.md) | Persistence and dashboard | Save game in progress | Todo |
+| [SU-041a](./su-041a-continue-saved-game.md) | Persistence and dashboard | Continue a saved game | Todo |
 | [SU-042](./su-042-record-completed-game-statistics.md) | Persistence and dashboard | Record completed game statistics | Todo |
 | [SU-043](./su-043-add-dashboard-screen.md) | Persistence and dashboard | Add dashboard screen | Todo |
 | [SU-044](./su-044-handle-resize-and-small-terminals.md) | Polish and release | Handle resize and small terminals | Todo |
-| [SU-045](./su-045-add-accessible-colors-and-help-overlay.md) | Polish and release | Add accessible colors and help overlay | Todo |
+| [SU-045](./su-045-add-accessible-colors.md) | Polish and release | Add accessible colors | Todo |
+| [SU-045a](./su-045a-add-help-overlay.md) | Polish and release | Add help overlay | Todo |
 | [SU-046](./su-046-document-install-and-capture-example.md) | Polish and release | Document install and capture example | Todo |
-| [SU-047](./su-047-finish-docs-and-continuous-integration.md) | Polish and release | Finish docs and continuous integration | Todo |
+| [SU-047](./su-047-finish-docs-and-final-checks.md) | Polish and release | Finish docs and final checks | Todo |

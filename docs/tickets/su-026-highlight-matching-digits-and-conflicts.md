@@ -1,8 +1,9 @@
 # SU-026: Highlight matching digits and conflicts
 
 **Milestone:** Gameplay features  
-**Status:** Todo  
-**Depends on:** [SU-025](./su-025-highlight-cursor-row-column-and-box.md)
+**Depends on:** [SU-025](./su-025-highlight-cursor-row-column-and-box.md)  
+**Spec:** [features.md §3](../features.md)  
+**Rust concepts:** `HashSet`, style priority (cursor, conflict, same digit, peer, normal).
 
 ## Goal
 
