@@ -7,7 +7,7 @@ Each milestone is small enough to finish in a few sessions and ends with somethi
 Goal: a clean base where `just run`, `just test` and `just ci` all pass.
 
 - [x] `justfile` with run, test, check, fmt, ci, clean
-- [ ] GitHub Actions workflow that runs `just ci` on push and pull request
+- [x] GitHub Actions workflow that runs `just ci` on push and pull request
 - [ ] Add dependencies: `ratatui`, `crossterm`
 - [ ] Create the `game/` and `ui/` module folders with empty `mod.rs`
 - [ ] Enter and leave the alternate screen and raw mode in `main`
