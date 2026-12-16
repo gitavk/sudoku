@@ -24,6 +24,10 @@ ci:
     cargo clippy -- -D warnings
     cargo test
 
+# Enable the git hooks in .githooks/ (run once per clone)
+hooks:
+    git config core.hooksPath .githooks
+
 # Remove build artifacts
 clean:
     cargo clean

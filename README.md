@@ -71,10 +71,15 @@ just test              # run tests (filter: just test solver)
 just check             # clippy
 just fmt               # format
 just ci                # fmt --check + clippy -D warnings + tests
+just hooks             # enable git hooks that run `just ci` on commit and push
 just clean             # remove build artifacts
 ```
 
 The recipes are thin wrappers over `cargo`, so plain `cargo run` and `cargo test` work too. See the [justfile](justfile).
+
+## Working with AI agents
+
+AI agents are guide only here: they explain and review, and write code only when explicitly asked. They must stay inside the named ticket, run `just ci`, and never commit or push unless asked. The full rules are in [AGENTS.md](AGENTS.md) (read by Claude Code, Codex, Cursor, Copilot, Gemini and others). Recommended GitHub setting: protect `main` with required pull requests, and the `ci` check.
 
 ## Local data
 
@@ -85,7 +90,8 @@ Best results and the game in progress are stored as JSON in the OS data director
 ```
 src/            Rust sources (see docs/architecture.md for the planned modules)
 docs/           Documentation, milestones, decision records, learning notes
-justfile        Task runner recipes (run, test, check, fmt, ci, clean)
+justfile        Task runner recipes (run, test, check, fmt, ci, hooks, clean)
+AGENTS.md       Rules for AI agents (other tool files point here)
 ```
 
 ## Documentation
