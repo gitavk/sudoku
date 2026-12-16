@@ -7,6 +7,7 @@ Each milestone is small enough to finish in a few sessions and ends with somethi
 Goal: a clean base where `just run`, `just test` and `just ci` all pass.
 
 - [x] `justfile` with run, test, check, fmt, ci, clean
+- [ ] GitHub Actions workflow that runs `just ci` on push and pull request
 - [ ] Add dependencies: `ratatui`, `crossterm`
 - [ ] Create the `game/` and `ui/` module folders with empty `mod.rs`
 - [ ] Enter and leave the alternate screen and raw mode in `main`
@@ -28,7 +29,7 @@ Goal: the rules of Sudoku as plain, tested Rust, with no UI.
 - [ ] `peers(row, col)`
 - [ ] `conflicts(&Board)`
 - [ ] `is_complete(&Board)`
-- [ ] `covered_digits(&Board)`
+- [ ] `covered_digits(&Board, &Solution)`
 - [ ] Unit tests for all of the above
 
 Rust concepts: structs, enums, `Option<u8>`, fixed-size arrays, `impl` blocks, traits (`Display`, `FromStr`, `Default`, `Clone`), derive macros, `#[cfg(test)]`.
@@ -87,8 +88,7 @@ Goal: a complete session loop without restarting the program.
 - [ ] Main menu: Continue, New game, Dashboard, Quit
 - [ ] Difficulty picker
 - [ ] Win screen with time and hints used
-- [ ] `Esc` back to menu
-- [ ] Confirm before abandoning a game
+- [ ] `Esc` asks for confirmation, then returns to the menu (the game is saved once M6 lands)
 
 Rust concepts: enums that carry data, a screen state machine, moving values between states without cloning.
 
@@ -117,7 +117,7 @@ Goal: something you would be happy to show.
 - [ ] Handle terminal resize and a too-small terminal
 - [ ] Color scheme that works on dark and light terminals
 - [ ] Help overlay with keys
-- [ ] Optional: pencil-notes mode
+- [ ] Optional, deferred (no ticket): pencil-notes mode
 - [ ] README screenshot or recording
 - [ ] `just ci` passes (strict clippy)
 - [ ] `cargo build --release` and `cargo install --path .` work

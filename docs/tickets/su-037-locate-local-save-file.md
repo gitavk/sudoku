@@ -1,12 +1,13 @@
 # SU-037: Locate local save file
 
 **Milestone:** Persistence and dashboard  
-**Status:** Todo  
-**Depends on:** [SU-036](./su-036-add-serializable-save-data-types.md)
+**Depends on:** [SU-036](./su-036-add-serializable-save-data-types.md)  
+**Spec:** [features.md §7](../features.md)  
+**Rust concepts:** `PathBuf`, the `directories` crate, injecting a base path.
 
 ## Goal
 
-Use OS data directory conventions for the application save path.
+Add the `directories` crate. Use OS data directory conventions for the application save path.
 
 ## Done when
 

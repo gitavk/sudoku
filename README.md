@@ -56,7 +56,8 @@ Details and acceptance criteria are in [docs/features.md](docs/features.md).
 | `0`, `Backspace`, `Delete` | Clear cell |
 | `H` | Use a hint |
 | `P` | Pause |
-| `Esc` | Back to menu (game is saved) |
+| `Esc` | Back to menu (asks to confirm, then the game is saved) |
+| `?` | Help overlay |
 | `Q` | Quit |
 
 ## Quick start

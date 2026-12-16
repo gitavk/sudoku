@@ -1,8 +1,9 @@
 # SU-005: Draw blank screen and quit
 
 **Milestone:** Project setup  
-**Status:** Todo  
-**Depends on:** [SU-004](./su-004-restore-terminal-on-panic.md)
+**Depends on:** [SU-004](./su-004-restore-terminal-on-panic.md)  
+**Spec:** [architecture.md Event loop](../architecture.md)  
+**Rust concepts:** `loop`, `match` on events.
 
 ## Goal
 

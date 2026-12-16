@@ -1,8 +1,9 @@
 # SU-003: Enter and restore terminal mode
 
 **Milestone:** Project setup  
-**Status:** Todo  
-**Depends on:** [SU-002](./su-002-create-game-and-ui-module-skeletons.md)
+**Depends on:** [SU-002](./su-002-create-game-and-ui-module-skeletons.md)  
+**Spec:** [features.md §9](../features.md)  
+**Rust concepts:** `Result` in `main`, restoring state on every exit path (a drop guard is one option).
 
 ## Goal
 

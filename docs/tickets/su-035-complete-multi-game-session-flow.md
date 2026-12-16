@@ -1,8 +1,9 @@
 # SU-035: Complete multi-game session flow
 
 **Milestone:** Menu and game flow  
-**Status:** Todo  
-**Depends on:** [SU-031](./su-031-add-main-menu-and-screen-states.md), [SU-032](./su-032-add-difficulty-picker-and-new-game.md), [SU-033](./su-033-add-win-results-screen.md)
+**Depends on:** [SU-031](./su-031-add-main-menu-and-screen-states.md), [SU-032](./su-032-add-difficulty-picker-and-new-game.md), [SU-033](./su-033-add-win-results-screen.md), [SU-034](./su-034-confirm-before-returning-to-menu.md)  
+**Spec:** [features.md §6](../features.md)  
+**Rust concepts:** Integration of the screen state machine.
 
 ## Goal
 

@@ -1,8 +1,9 @@
 # SU-032: Add difficulty picker and new game
 
 **Milestone:** Menu and game flow  
-**Status:** Todo  
-**Depends on:** [SU-031](./su-031-add-main-menu-and-screen-states.md), [SU-018](./su-018-generate-puzzles-by-difficulty.md)
+**Depends on:** [SU-031](./su-031-add-main-menu-and-screen-states.md), [SU-018](./su-018-generate-puzzles-by-difficulty.md)  
+**Spec:** [features.md §2](../features.md)  
+**Rust concepts:** Enums that carry data.
 
 ## Goal
 
