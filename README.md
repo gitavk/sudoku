@@ -8,7 +8,7 @@ Planning. No game code yet. See [docs/milestones.md](docs/milestones.md) for the
 
 | Milestone | Goal | Status |
 |-----------|------|--------|
-| M0 | Project setup | todo |
+| M0 | Project setup | Done |
 | M1 | Core board model | todo |
 | M2 | Solver and generator | todo |
 | M3 | Basic TUI | todo |
