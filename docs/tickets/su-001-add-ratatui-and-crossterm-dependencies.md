@@ -1,8 +1,9 @@
 # SU-001: Add Ratatui and Crossterm dependencies
 
 **Milestone:** Project setup  
-**Status:** Todo  
-**Depends on:** None
+**Depends on:** [SU-000](./su-000-add-github-actions-ci.md)  
+**Spec:** [ADR 0001](../decisions/0001-tui-stack-ratatui-crossterm.md)  
+**Rust concepts:** `Cargo.toml`, crates, versions.
 
 ## Goal
 

@@ -1,8 +1,9 @@
 # SU-009: Find board conflicts
 
 **Milestone:** Core model  
-**Status:** Todo  
-**Depends on:** [SU-006](./su-006-define-cell-and-board-types.md)
+**Depends on:** [SU-006](./su-006-define-cell-and-board-types.md)  
+**Spec:** [features.md §3](../features.md)  
+**Rust concepts:** `HashSet`, iterator chains.
 
 ## Goal
 

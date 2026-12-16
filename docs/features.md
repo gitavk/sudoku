@@ -42,7 +42,7 @@ Also:
 - The selected cell itself has the strongest highlight.
 
 Acceptance:
-- A function returns the 21 peer cells for any position (test: corner, center, edge).
+- A function returns the 20 peer cells (row, column and box, without the selected cell) for any position (test: corner, center, edge).
 - Render test with ratatui `TestBackend` checks that styles differ for row, column, box and the cursor.
 
 ## 4. Covered digits (M4)
@@ -54,7 +54,7 @@ A small digit bar below or beside the board shows 1-9. A digit is marked as cove
 - Given digits count.
 
 Acceptance:
-- Unit test: a function `covered_digits(&Board) -> [bool; 9]` returns true only for digits with 9 correct cells.
+- Unit test: a function `covered_digits(&Board, &Solution) -> [bool; 9]` returns true only for digits with 9 cells that match the solution.
 - The digit bar updates after every move and hint.
 
 ## 5. Hints, 3 per game (M4)
@@ -75,7 +75,7 @@ Acceptance:
 - Main menu: Continue (if a saved game exists), New game, Dashboard, Quit.
 - New game asks for the difficulty.
 - Winning shows a result screen with time and hints used.
-- `Esc` returns to the menu and saves the game in progress.
+- `Esc` during a game asks for confirmation. Confirm saves the game in progress and returns to the menu (Continue restores it). Cancel stays in the game. `Esc` on the result screen returns to the menu without a prompt.
 
 ## 7. Local storage (M6)
 
