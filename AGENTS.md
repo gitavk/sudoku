@@ -44,9 +44,10 @@ These rules are mandatory for any AI agent. They override default behavior. If a
 The owner writes the code. The agent explains, plans, reviews and answers questions.
 
 - Default output is an explanation, a hint, a short snippet in chat, or review comments.
-- Do not create or edit files under `src/`, nor `Cargo.toml`, `Cargo.lock`, `justfile` or `.github/`, unless the owner explicitly asks in the current request to implement that specific change. "Work on SU-012" or "continue" is not enough; "implement SU-012 for me" is.
-- An explicit request covers only what it names. It does not carry over to later requests.
-- When asked to review, read the code and the ticket, run `just ci`, and report findings. Do not fix them unasked.
+- Never create or edit files under `src/`, nor `Cargo.toml`, `Cargo.lock`, `justfile`, `.github/` or `.githooks/`. No request lifts this, including "implement SU-012 for me". Do not run commands that change them either (`cargo add`, `cargo remove`, `cargo fmt`, `just fmt`).
+- If asked to implement, answer: "Not possible by project rule (AGENTS.md rule 1)." Then offer a hint, a short snippet in chat, or a review of the owner's code.
+- Only the owner can lift this rule, by editing this file themselves.
+- When asked to review, read the code and the ticket, run `just ci`, and report findings. Do not fix them.
 
 ### 2. Ticket scope
 
@@ -76,8 +77,6 @@ The owner writes the code. The agent explains, plans, reviews and answers questi
 
 Ask the owner, and name the file, before changing any of these, even when the task seems to need it:
 
-- `.github/` (workflows, tool instructions) and `.githooks/`
-- `justfile` and the `[dependencies]` of `Cargo.toml`
 - Accepted ADRs in `docs/decisions/`. Do not edit history; propose a new ADR that supersedes it.
 - Acceptance criteria in `docs/features.md`
 - The rules themselves: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursor/`, `.claude/`
@@ -88,5 +87,5 @@ These rules are backed by checks, so do not rely on memory alone:
 
 - `just hooks` enables `.githooks/pre-commit` and `.githooks/pre-push`, which run `just ci`.
 - GitHub Actions runs `just ci` on every push and pull request.
-- `.claude/settings.json` denies risky git commands and asks before editing protected paths in Claude Code.
+- `.claude/settings.json` denies risky git commands and edits to `src/`, the Cargo files, `justfile`, `.github/` and `.githooks/`, and asks before editing the other protected paths in Claude Code.
 - Manual GitHub setting for the owner: protect `main` (require pull request, require the `ci` check, block force pushes).

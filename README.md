@@ -79,7 +79,7 @@ The recipes are thin wrappers over `cargo`, so plain `cargo run` and `cargo test
 
 ## Working with AI agents
 
-AI agents are guide only here: they explain and review, and write code only when explicitly asked. They must stay inside the named ticket, run `just ci`, and never commit or push unless asked. The full rules are in [AGENTS.md](AGENTS.md) (read by Claude Code, Codex, Cursor, Copilot, Gemini and others). Recommended GitHub setting: protect `main` with required pull requests, and the `ci` check.
+AI agents are guide only here: they explain, give hints and review, and never write project code, even when asked. They must stay inside the named ticket, run `just ci`, and never commit or push unless asked. The full rules are in [AGENTS.md](AGENTS.md) (read by Claude Code, Codex, Cursor, Copilot, Gemini and others). Recommended GitHub setting: protect `main` with required pull requests, and the `ci` check.
 
 ## Local data
 
