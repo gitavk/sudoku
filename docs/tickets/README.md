@@ -16,7 +16,7 @@ All tickets are **Todo**; implementation has not started.
 | ID | Milestone | Ticket | Status |
 |---|---|---|---|
 | [SU-000](./su-000-add-github-actions-ci.md) | Project setup | Add GitHub Actions CI | Done |
-| [SU-001](./su-001-add-ratatui-and-crossterm-dependencies.md) | Project setup | Add Ratatui and Crossterm dependencies | Todo |
+| [SU-001](./su-001-add-ratatui-and-crossterm-dependencies.md) | Project setup | Add Ratatui and Crossterm dependencies | Done |
 | [SU-002](./su-002-create-game-and-ui-module-skeletons.md) | Project setup | Create game and UI module skeletons | Todo |
 | [SU-003](./su-003-enter-and-restore-terminal-mode.md) | Project setup | Enter and restore terminal mode | Todo |
 | [SU-004](./su-004-restore-terminal-on-panic.md) | Project setup | Restore terminal on panic | Todo |
