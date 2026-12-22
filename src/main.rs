@@ -6,21 +6,37 @@ use crossterm::{
     terminal::{EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode},
 };
 
+struct TerminalGuard;
+
+impl TerminalGuard {
+    // setup lives in the constructor, so "guard exists" means "terminal is in game mode"
+    fn new() -> io::Result<Self> {
+        enable_raw_mode()?;
+        execute!(stdout(), EnterAlternateScreen)?;
+        Ok(Self)
+    }
+}
+
+impl Drop for TerminalGuard {
+    fn drop(&mut self) {
+        // `drop` cannot return an error, and a failed restore has no better handling: ignore
+        let _ = execute!(stdout(), LeaveAlternateScreen);
+        let _ = disable_raw_mode();
+    }
+}
+
 // `io::Result<()>` lets `?` return any terminal error straight from main
 fn main() -> io::Result<()> {
-    // raw mode: keys arrive one by one, with no echo and no Enter needed
-    enable_raw_mode()?;
-    // alternate screen: a separate buffer, so the shell output survives
-    execute!(stdout(), EnterAlternateScreen)?;
+    // bind to `_guard`, not `_`: plain `_` drops the value at once
+    let _guard = TerminalGuard::new()?;
 
-    // block until any key is pressed
+    // temporary, remove after the check:
+    // return Err(io::Error::other("forced error"));
+
     loop {
         if let Event::Key(_) = event::read()? {
             break;
         }
     }
-
-    // undo in reverse order
-    execute!(stdout(), LeaveAlternateScreen)?;
-    disable_raw_mode()
-}
+    Ok(())
+} // `_guard` drops here and on every early `?` return
