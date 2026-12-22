@@ -6,6 +6,21 @@ use crossterm::{
     terminal::{EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode},
 };
 
+fn restore_terminal() {
+    let _ = execute!(stdout(), LeaveAlternateScreen);
+    let _ = disable_raw_mode();
+}
+
+fn install_panic_hook() {
+    // keep the default hook: it prints the message and the backtrace hint
+    let original = std::panic::take_hook();
+    // `move` gives the closure ownership of `original`
+    std::panic::set_hook(Box::new(move |info| {
+        restore_terminal();
+        original(info);
+    }));
+}
+
 struct TerminalGuard;
 
 impl TerminalGuard {
@@ -19,14 +34,13 @@ impl TerminalGuard {
 
 impl Drop for TerminalGuard {
     fn drop(&mut self) {
-        // `drop` cannot return an error, and a failed restore has no better handling: ignore
-        let _ = execute!(stdout(), LeaveAlternateScreen);
-        let _ = disable_raw_mode();
+        restore_terminal();
     }
 }
 
 // `io::Result<()>` lets `?` return any terminal error straight from main
 fn main() -> io::Result<()> {
+    install_panic_hook();
     // bind to `_guard`, not `_`: plain `_` drops the value at once
     let _guard = TerminalGuard::new()?;
 
@@ -38,5 +52,6 @@ fn main() -> io::Result<()> {
             break;
         }
     }
+
     Ok(())
 } // `_guard` drops here and on every early `?` return
