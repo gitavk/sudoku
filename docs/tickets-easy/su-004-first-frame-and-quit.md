@@ -19,24 +19,37 @@ A bordered, titled window; `q` exits cleanly.
 
 ## Solution
 
+Only the imports, `main` and two new functions change.
+
 1. Add the crate:
 
    ```sh
    cargo add ratatui
    ```
 
-   ratatui re-exports crossterm. Using `ratatui::crossterm` avoids two versions of crossterm in the build. In `src/main.rs`, change the imports from `crossterm::` to `ratatui::crossterm::`. Then `cargo remove crossterm`, or keep it if `cargo tree -d` shows only one version.
-
-2. In `src/main.rs`, add imports and the drawing function:
+   ratatui re-exports crossterm. Using `ratatui::crossterm` avoids two versions of crossterm in the build.
+   Replace the `crossterm` import below it with this. It moves every crossterm import from SU-003 under `ratatui::crossterm` and adds the new ones:
 
    ```rust
    use ratatui::{
        Frame, Terminal,
        backend::CrosstermBackend,
-       crossterm::event::{self, Event, KeyCode, KeyEventKind},
+       crossterm::{
+           event::{self, Event, KeyCode, KeyEventKind},
+           execute,
+           terminal::{
+               EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode,
+           },
+       },
        widgets::Block,
    };
+   ```
 
+   `restore_terminal` and `TerminalGuard` still use `execute!`, `enable_raw_mode` and the rest, so do not drop them. Then `cargo remove crossterm`, or keep it if `cargo tree -d` shows only one version.
+
+2. Add the drawing function (the imports from step 1 already cover it):
+
+   ```rust
    fn draw(frame: &mut Frame) {
        // the frame knows the screen size; the widget fills the whole area
        frame.render_widget(Block::bordered().title(" Sudoku "), frame.area());
@@ -52,10 +65,10 @@ A bordered, titled window; `q` exits cleanly.
            terminal.draw(draw)?;
            match event::read()? {
                // Press only: some terminals also send Release events
-               Event::Key(key) if key.kind == KeyEventKind::Press => {
-                   if key.code == KeyCode::Char('q') {
-                       return Ok(());
-                   }
+               Event::Key(key)
+                   if key.kind == KeyEventKind::Press && key.code == KeyCode::Char('q') =>
+               {
+                   return Ok(());
                }
                _ => {}
            }
@@ -63,13 +76,25 @@ A bordered, titled window; `q` exits cleanly.
    }
    ```
 
-4. In `main`, update the end: replace the temporary key wait with:
+4. Rewrite `main`. Remove the temporary key wait: the `loop { if let Event::Key(_) = event::read()? { break; } }`, the trailing `Ok(())` and the commented-out forced-error lines. Keep `install_panic_hook();` and `let _guard = TerminalGuard::new()?;`, in that order. The result:
 
    ```rust
-   let mut terminal = Terminal::new(CrosstermBackend::new(stdout()))?;
-   run(&mut terminal)
+   fn main() -> io::Result<()> {
+       install_panic_hook();
+       // bind to `_guard`, not `_`: plain `_` drops the value at once
+       let _guard = TerminalGuard::new()?;
+       let mut terminal = Terminal::new(CrosstermBackend::new(stdout()))?;
+       // no `;` and no `Ok(())`: the Result of `run` is the Result of `main`
+       run(&mut terminal)
+   } // `_guard` drops here: on `q`, on any `?` return, and (via the hook) on panic
    ```
 
    The guard still owns raw mode and the alternate screen; the `Terminal` only draws.
+
+   Why the terminal is still restored:
+
+   - `q`: `run` returns `Ok(())`, `main` returns, `_guard` drops, `Drop` calls `restore_terminal()`.
+   - An error from `?` in `run` or in `Terminal::new`: `main` returns early, and `Drop` runs the same way.
+   - A panic: the hook calls `restore_terminal()` first, then prints the message on the normal screen.
 
 5. Check: `just run` shows the bordered window, `q` exits cleanly. Then `just ci`.
