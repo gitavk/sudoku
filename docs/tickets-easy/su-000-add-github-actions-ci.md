@@ -1,3 +1,4 @@
+REDUNDANT
 # SU-000: Add GitHub Actions CI
 
 **Slice:** A. The program opens  
