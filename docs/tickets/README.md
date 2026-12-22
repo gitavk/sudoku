@@ -18,7 +18,8 @@ All tickets are **Todo**; implementation has not started.
 | [SU-000](./su-000-add-github-actions-ci.md) | Project setup | Add GitHub Actions CI | Done |
 | [SU-001](./su-001-add-ratatui-and-crossterm-dependencies.md) | Project setup | Add Ratatui and Crossterm dependencies | Done |
 | [SU-002](./su-002-create-game-and-ui-module-skeletons.md) | Project setup | Create game and UI module skeletons | Todo |
-| [SU-003](./su-003-enter-and-restore-terminal-mode.md) | Project setup | Enter and restore terminal mode | Todo |
+| [SU-003](./su-003-enter-and-restore-terminal-mode.md) | Project setup | Enter and leave terminal mode | Todo |
+| [SU-003a](./su-003a-restore-terminal-on-every-return-path.md) | Project setup | Restore terminal on every return path | Todo |
 | [SU-004](./su-004-restore-terminal-on-panic.md) | Project setup | Restore terminal on panic | Todo |
 | [SU-005](./su-005-draw-blank-screen-and-quit.md) | Project setup | Draw blank screen and quit | Todo |
 | [SU-006](./su-006-define-cell-and-board-types.md) | Core model | Define cell and board types | Todo |
