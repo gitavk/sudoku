@@ -3,11 +3,13 @@
 **Slice:** A. The program opens  
 **Depends on:** [SU-001](./su-001-enter-and-leave-terminal-mode.md)  
 **Spec:** [features.md §9](../features.md)  
-**Rust concepts:** The `Drop` trait, scope, early return with `?`.
+**Rust concepts:** The [`Drop` trait](https://doc.rust-lang.org/std/ops/trait.Drop.html), scope and [RAII](https://doc.rust-lang.org/rust-by-example/scope/raii.html), early return with `?`.
 
 ## Goal
 
 Move the restore into a drop guard so it runs on normal return and on returned errors.
+
+No visible change in normal use. This is a robustness and idiom fix: cleanup is tied to scope (RAII), so no current or future early return can leave the shell broken.
 
 ## You see
 
