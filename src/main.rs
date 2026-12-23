@@ -1,14 +1,15 @@
 use std::io::{self, stdout};
 
+mod ui;
+
 use ratatui::{
-    Frame, Terminal,
+    Terminal,
     backend::CrosstermBackend,
     crossterm::{
         event::{self, Event, KeyCode, KeyEventKind},
         execute,
         terminal::{EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode},
     },
-    widgets::Block,
 };
 
 fn restore_terminal() {
@@ -26,15 +27,10 @@ fn install_panic_hook() {
     }));
 }
 
-fn draw(frame: &mut Frame) {
-    // the frame knows the screen size; the widget fills the whole area
-    frame.render_widget(Block::bordered().title(" Sudoku "), frame.area());
-}
-
 fn run(terminal: &mut Terminal<CrosstermBackend<io::Stdout>>) -> io::Result<()> {
     loop {
         // redraw every iteration: simple, and fast enough for a TUI
-        terminal.draw(draw)?;
+        terminal.draw(ui::draw)?;
         match event::read()? {
             // Press only: some terminals also send Release events
             Event::Key(key)
