@@ -1,14 +1,31 @@
-use ratatui::{buffer::Buffer, layout::Rect, widgets::Widget};
+use ratatui::{
+    buffer::Buffer,
+    layout::{Alignment, Rect},
+    widgets::{Paragraph, Widget},
+};
+
+pub struct BoardView;
 
 pub const GRID_WIDTH: u16 = 37;
 pub const GRID_HEIGHT: u16 = 19;
 
-// a widget is a value that knows how to paint itself into a buffer
-pub struct BoardView;
+fn render_too_small(area: Rect, buf: &mut Buffer) {
+    // one row in the middle; `intersection` clips it to `area`,
+    // so even a 1x1 area stays in bounds
+    let row = Rect::new(area.x, area.y + area.height / 2, area.width, 1).intersection(area);
+    Paragraph::new("Window too small")
+        .alignment(Alignment::Center)
+        .render(row, buf);
+}
 
+// a widget is a value that knows how to paint itself into a buffer
 impl Widget for BoardView {
     fn render(self, area: Rect, buf: &mut Buffer) {
-        // the leading underscore means "unused for now"; step 3 uses it
+        // never draw a grid that does not fit
+        if area.width < GRID_WIDTH || area.height < GRID_HEIGHT {
+            render_too_small(area, buf);
+            return;
+        }
         let grid = centered(area, GRID_WIDTH, GRID_HEIGHT);
         draw_lines(buf, grid);
     }
@@ -125,5 +142,29 @@ mod tests {
         // crossings
         assert_eq!(buf[(12, 6)].symbol(), "╋");
         assert_eq!(buf[(4, 2)].symbol(), "┼");
+    }
+
+    fn row_text(buf: &Buffer, y: u16) -> String {
+        (0..buf.area.width).map(|x| buf[(x, y)].symbol()).collect()
+    }
+
+    #[test]
+    fn small_area_shows_message() {
+        let buf = render(30, 5);
+        assert!(row_text(&buf, 2).contains("Window too small"));
+        assert_eq!(buf[(0, 0)].symbol(), " "); // no grid fragments
+    }
+
+    #[test]
+    fn tiny_areas_do_not_panic() {
+        for (w, h) in [(1, 1), (3, 2), (10, 3), (36, 18)] {
+            render(w, h);
+        }
+    }
+
+    #[test]
+    fn bigger_area_recenters_the_grid() {
+        let buf = render(GRID_WIDTH + 4, GRID_HEIGHT + 2);
+        assert_eq!(buf[(2, 1)].symbol(), "┏");
     }
 }
