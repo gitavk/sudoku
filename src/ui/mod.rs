@@ -1,7 +1,13 @@
+pub mod board_view;
+
 use ratatui::{Frame, widgets::Block};
 
-// moved here from main.rs
+use board_view::BoardView;
+
 pub fn draw(frame: &mut Frame) {
     let block = Block::bordered().title(" Sudoku ");
+    // `inner` is the area inside the border: the grid is centered there
+    let inner = block.inner(frame.area());
     frame.render_widget(block, frame.area());
+    frame.render_widget(BoardView, inner);
 }
