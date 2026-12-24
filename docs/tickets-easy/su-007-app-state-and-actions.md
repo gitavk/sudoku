@@ -58,6 +58,8 @@ Data flow from now on: event, then `Action` (what the user wants), then `App::up
    }
    ```
 
+   Declare it in `src/main.rs` now (`mod input;`, next to `mod ui;`). rust-analyzer ignores files no `mod` declares, so without it go-to-definition fails. Dead-code warnings are expected until step 4 uses the module.
+
 2. Create `src/app.rs`:
 
    ```rust
@@ -92,6 +94,8 @@ Data flow from now on: event, then `Action` (what the user wants), then `App::up
    }
    ```
 
+   Declare it in `src/main.rs` too (`mod app;`). Now `use crate::input::Action;` resolves.
+
 3. In `src/ui/mod.rs`, update `draw`: it takes `&App` (read-only). The name starts with `_` because it is not used yet; SU-008 uses it.
 
    ```rust
@@ -102,7 +106,7 @@ Data flow from now on: event, then `Action` (what the user wants), then `App::up
    }
    ```
 
-4. In `src/main.rs`, update: add `mod app;` and `mod input;`, import `app::App`, and replace `run`:
+4. In `src/main.rs`, update: import `app::App` and replace `run`:
 
    ```rust
    fn run(terminal: &mut Terminal<CrosstermBackend<io::Stdout>>, app: &mut App) -> io::Result<()> {
@@ -125,4 +129,4 @@ Data flow from now on: event, then `Action` (what the user wants), then `App::up
 
    Remove the now unused `KeyCode`, `KeyEventKind` and `Event` imports from `main.rs`.
 
-5. Check: `just run` behaves as before, `q` quits. `just ci`.
+5. Check: `just run` behaves as before, `q` quits. Run `just fmt` first so rustfmt sorts the imports (`crate::app::App` goes before `board_view::BoardView`), then `just ci`.
