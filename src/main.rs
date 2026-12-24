@@ -1,16 +1,19 @@
 use std::io::{self, stdout};
 
+mod app;
+mod input;
 mod ui;
 
 use ratatui::{
     Terminal,
     backend::CrosstermBackend,
     crossterm::{
-        event::{self, Event, KeyCode, KeyEventKind},
-        execute,
+        event, execute,
         terminal::{EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode},
     },
 };
+
+use crate::app::App;
 
 fn restore_terminal() {
     let _ = execute!(stdout(), LeaveAlternateScreen);
@@ -27,20 +30,14 @@ fn install_panic_hook() {
     }));
 }
 
-fn run(terminal: &mut Terminal<CrosstermBackend<io::Stdout>>) -> io::Result<()> {
-    loop {
-        // redraw every iteration: simple, and fast enough for a TUI
-        terminal.draw(ui::draw)?;
-        match event::read()? {
-            // Press only: some terminals also send Release events
-            Event::Key(key)
-                if key.kind == KeyEventKind::Press && key.code == KeyCode::Char('q') =>
-            {
-                return Ok(());
-            }
-            _ => {}
+fn run(terminal: &mut Terminal<CrosstermBackend<io::Stdout>>, app: &mut App) -> io::Result<()> {
+    while !app.should_quit {
+        terminal.draw(|frame| ui::draw(frame, app))?;
+        if let Some(action) = input::from_event(event::read()?) {
+            app.update(action);
         }
     }
+    Ok(())
 }
 
 struct TerminalGuard;
@@ -66,6 +63,6 @@ fn main() -> io::Result<()> {
     // bind to `_guard`, not `_`: plain `_` drops the value at once
     let _guard = TerminalGuard::new()?;
     let mut terminal = Terminal::new(CrosstermBackend::new(stdout()))?;
-    // no `;` and no `Ok(())`: the Result of `run` is the Result of `main`
-    run(&mut terminal)
+    let mut app = App::default();
+    run(&mut terminal, &mut app)
 } // `_guard` drops here: on `q`, on any `?` return, and (via the hook) on panic
