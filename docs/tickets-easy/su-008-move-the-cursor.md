@@ -19,6 +19,10 @@ Unit tests for movement and clamping at all four edges. `just ci` is green.
 
 ## Solution
 
+Two parts. Part A is the code only: you check it by hand with `just run`. Part B adds the tests: you check them with `just test` and `just ci`. The files in Part A depend on each other, so the crate compiles at two checkpoints only: after step 2 and after step 4. Do not expect `just ci` to pass after step 1 or step 3.
+
+### Part A. Code
+
 1. In `src/input.rs`, update: add `Direction`, a new `Action` variant and the key arms.
 
    ```rust
@@ -38,19 +42,6 @@ Unit tests for movement and clamping at all four edges. `just ci` is green.
    KeyCode::Down | KeyCode::Char('j') => Some(Action::Move(Direction::Down)),
    KeyCode::Left | KeyCode::Char('h') => Some(Action::Move(Direction::Left)),
    KeyCode::Right | KeyCode::Char('l') => Some(Action::Move(Direction::Right)),
-   ```
-
-   Test in the `tests` module:
-
-   ```rust
-   #[test]
-   fn arrows_and_vim_keys_move() {
-       let up = Some(Action::Move(Direction::Up));
-       assert_eq!(from_key(KeyEvent::from(KeyCode::Up)), up);
-       assert_eq!(from_key(KeyEvent::from(KeyCode::Char('k'))), up);
-       let right = Some(Action::Move(Direction::Right));
-       assert_eq!(from_key(KeyEvent::from(KeyCode::Char('l'))), right);
-   }
    ```
 
 2. In `src/app.rs`, update: add `Cursor` and put it into `App`.
@@ -83,31 +74,8 @@ Unit tests for movement and clamping at all four edges. `just ci` is green.
    Action::Move(direction) => self.cursor.step(direction),
    ```
 
-   Tests:
-
-   ```rust
-   #[test]
-   fn cursor_stops_at_all_four_edges() {
-       let mut cursor = Cursor::default(); // (0, 0)
-       cursor.step(Direction::Up);
-       cursor.step(Direction::Left);
-       assert_eq!(cursor, Cursor { row: 0, col: 0 });
-
-       for _ in 0..20 {
-           cursor.step(Direction::Down);
-           cursor.step(Direction::Right);
-       }
-       assert_eq!(cursor, Cursor { row: 8, col: 8 });
-   }
-
-   #[test]
-   fn move_action_moves_the_cursor() {
-       let mut app = App::default();
-       app.update(Action::Move(Direction::Down));
-       app.update(Action::Move(Direction::Right));
-       assert_eq!(app.cursor, Cursor { row: 1, col: 1 });
-   }
-   ```
+   Checkpoint: `just ci` and `just run`.
+   Nothing new is visible yet, so `just run` only checks that the grid still draws and `q` still quits.
 
 3. In `src/ui/board_view.rs`, update: the widget gets the cursor and paints every cell.
 
@@ -141,7 +109,56 @@ Unit tests for movement and clamping at all four edges. `just ci` is green.
    }
    ```
 
-   In the tests, update the `render` helper: `BoardView { cursor: Cursor::default() }`. Add a render test:
+4. In `src/ui/mod.rs`, update `draw`: rename `_app` to `app` and build the widget:
+
+   ```rust
+   frame.render_widget(BoardView { cursor: app.cursor }, inner);
+   ```
+
+5. Check by hand: `just run`, move with arrows and `hjkl`. The highlight stops at all four borders and `q` still quits.
+
+### Part B. Tests
+
+6. In `src/input.rs`, in the `tests` module:
+
+   ```rust
+   #[test]
+   fn arrows_and_vim_keys_move() {
+       let up = Some(Action::Move(Direction::Up));
+       assert_eq!(from_key(KeyEvent::from(KeyCode::Up)), up);
+       assert_eq!(from_key(KeyEvent::from(KeyCode::Char('k'))), up);
+       let right = Some(Action::Move(Direction::Right));
+       assert_eq!(from_key(KeyEvent::from(KeyCode::Char('l'))), right);
+   }
+   ```
+
+7. In `src/app.rs`, in the `tests` module:
+
+   ```rust
+   #[test]
+   fn cursor_stops_at_all_four_edges() {
+       let mut cursor = Cursor::default(); // (0, 0)
+       cursor.step(Direction::Up);
+       cursor.step(Direction::Left);
+       assert_eq!(cursor, Cursor { row: 0, col: 0 });
+
+       for _ in 0..20 {
+           cursor.step(Direction::Down);
+           cursor.step(Direction::Right);
+       }
+       assert_eq!(cursor, Cursor { row: 8, col: 8 });
+   }
+
+   #[test]
+   fn move_action_moves_the_cursor() {
+       let mut app = App::default();
+       app.update(Action::Move(Direction::Down));
+       app.update(Action::Move(Direction::Right));
+       assert_eq!(app.cursor, Cursor { row: 1, col: 1 });
+   }
+   ```
+
+8. In `src/ui/board_view.rs`, in the `tests` module: update the `render` helper to `BoardView { cursor: Cursor::default() }`, then add a render test:
 
    ```rust
    #[test]
@@ -158,10 +175,4 @@ Unit tests for movement and clamping at all four edges. `just ci` is green.
    }
    ```
 
-4. In `src/ui/mod.rs`, update `draw`: rename `_app` to `app` and build the widget:
-
-   ```rust
-   frame.render_widget(BoardView { cursor: app.cursor }, inner);
-   ```
-
-5. Check: `just run`, move with arrows and `hjkl`, the highlight stops at the borders. `just ci`.
+9. Check: `just test input`, `just test app`, `just test board_view`, then `just ci`.

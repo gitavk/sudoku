@@ -58,7 +58,8 @@ Data flow from now on: event, then `Action` (what the user wants), then `App::up
    }
    ```
 
-   Declare it in `src/main.rs` now (`mod input;`, next to `mod ui;`). rust-analyzer ignores files no `mod` declares, so without it go-to-definition fails. Dead-code warnings are expected until step 4 uses the module.
+   Declare it in `src/main.rs` now (`mod input;`, next to `mod ui;`).
+   Dead-code warnings are expected until step 4 uses the module.
 
 2. Create `src/app.rs`:
 
@@ -94,7 +95,7 @@ Data flow from now on: event, then `Action` (what the user wants), then `App::up
    }
    ```
 
-   Declare it in `src/main.rs` too (`mod app;`). Now `use crate::input::Action;` resolves.
+   Declare it in `src/main.rs` too (`mod app;`).
 
 3. In `src/ui/mod.rs`, update `draw`: it takes `&App` (read-only). The name starts with `_` because it is not used yet; SU-008 uses it.
 
