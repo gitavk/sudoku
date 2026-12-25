@@ -47,6 +47,11 @@ Each step may not compile on its own because its files depend on each other. Run
        pub cursor: Cursor,
    }
 
+   // top-left of the 3-character text area of a cell
+   fn cell_pos(grid: Rect, row: usize, col: usize) -> (u16, u16) {
+       (grid.x + 4 * col as u16 + 1, grid.y + 2 * row as u16 + 1)
+   }
+
    // in render, after `draw_lines(buf, grid);`
    for row in 0..9 {
        for col in 0..9 {
@@ -60,11 +65,6 @@ Each step may not compile on its own because its files depend on each other. Run
            // `set_string` clips to the buffer, so it never panics
            buf.set_string(x, y, "   ", style);
        }
-   }
-
-   // top-left of the 3-character text area of a cell
-   fn cell_pos(grid: Rect, row: usize, col: usize) -> (u16, u16) {
-       (grid.x + 4 * col as u16 + 1, grid.y + 2 * row as u16 + 1)
    }
    ```
 
