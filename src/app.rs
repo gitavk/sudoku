@@ -1,9 +1,16 @@
 use crate::input::Action;
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Cursor {
+    pub row: usize,
+    pub col: usize,
+}
+
 // `Default` gives `App::default()` and satisfies clippy's `new_without_default`
 #[derive(Debug, Default)]
 pub struct App {
     pub should_quit: bool,
+    pub cursor: Cursor,
 }
 
 impl App {
