@@ -1,10 +1,15 @@
 use ratatui::{
     buffer::Buffer,
     layout::{Alignment, Rect},
+    style::{Modifier, Style},
     widgets::{Paragraph, Widget},
 };
 
-pub struct BoardView;
+use crate::app::Cursor;
+
+pub struct BoardView {
+    pub cursor: Cursor,
+}
 
 pub const GRID_WIDTH: u16 = 37;
 pub const GRID_HEIGHT: u16 = 19;
@@ -18,6 +23,11 @@ fn render_too_small(area: Rect, buf: &mut Buffer) {
         .render(row, buf);
 }
 
+// top-left of the 3-character text area of a cell
+fn cell_pos(grid: Rect, row: usize, col: usize) -> (u16, u16) {
+    (grid.x + 4 * col as u16 + 1, grid.y + 2 * row as u16 + 1)
+}
+
 // a widget is a value that knows how to paint itself into a buffer
 impl Widget for BoardView {
     fn render(self, area: Rect, buf: &mut Buffer) {
@@ -28,6 +38,19 @@ impl Widget for BoardView {
         }
         let grid = centered(area, GRID_WIDTH, GRID_HEIGHT);
         draw_lines(buf, grid);
+        for row in 0..9 {
+            for col in 0..9 {
+                // REVERSED swaps foreground and background: visible on any theme
+                let style = if (row, col) == (self.cursor.row, self.cursor.col) {
+                    Style::new().add_modifier(Modifier::REVERSED)
+                } else {
+                    Style::new()
+                };
+                let (x, y) = cell_pos(grid, row, col);
+                // `set_string` clips to the buffer, so it never panics
+                buf.set_string(x, y, "   ", style);
+            }
+        }
     }
 }
 
@@ -124,9 +147,39 @@ mod tests {
     fn render(width: u16, height: u16) -> Buffer {
         let mut terminal = Terminal::new(TestBackend::new(width, height)).unwrap();
         terminal
-            .draw(|frame| frame.render_widget(BoardView, frame.area()))
+            .draw(|frame| {
+                frame.render_widget(
+                    BoardView {
+                        cursor: Cursor::default(),
+                    },
+                    frame.area(),
+                )
+            })
             .unwrap();
         terminal.backend().buffer().clone()
+    }
+
+    #[test]
+    fn cursor_cell_is_reversed() {
+        let mut terminal = Terminal::new(TestBackend::new(GRID_WIDTH, GRID_HEIGHT)).unwrap();
+        let cursor = Cursor { row: 1, col: 2 };
+        terminal
+            .draw(|frame| frame.render_widget(BoardView { cursor }, frame.area()))
+            .unwrap();
+        let buf = terminal.backend().buffer();
+        // cell (1, 2) text starts at x = 4*2+1, y = 2*1+1
+        assert!(
+            buf[(9, 3)]
+                .style()
+                .add_modifier
+                .contains(Modifier::REVERSED)
+        );
+        assert!(
+            !buf[(1, 1)]
+                .style()
+                .add_modifier
+                .contains(Modifier::REVERSED)
+        );
     }
 
     #[test]
