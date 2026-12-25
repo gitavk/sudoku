@@ -29,8 +29,9 @@ Only the next ticket needs full hints. When a ticket's turn comes, add the three
 | [SU-005](./su-005-draw-empty-grid.md) | Draw the empty 9x9 grid | A neat centered grid. |
 | [SU-006](./su-006-survive-resize-and-tiny-windows.md) | Survive resize and tiny windows | Resize the window freely; a tiny window shows a message instead of a broken grid. |
 | **C. Cursor** | | |
-| [SU-007](./su-007-app-state-and-actions.md) | Add `App` state and `Action` | Same as before. This ticket exists for SU-008. |
-| [SU-008](./su-008-move-the-cursor.md) | Move the cursor | A highlighted cell that moves and stops at the borders. |
+| [SU-007](./su-007-app-state-and-actions.md) | Add `App` state and `Action` | Same as before. This ticket exists for SU-008a. |
+| [SU-008a](./su-008a-show-the-cursor.md) | Show the cursor | The top-left cell is highlighted. |
+| [SU-008b](./su-008b-move-the-cursor.md) | Move the cursor | The highlighted cell moves and stops at the borders. |
 | **D. A real puzzle on screen** | | |
 | [SU-009](./su-009-define-cell-and-board-types.md) | Define `Cell` and `Board` types | Nothing yet. SU-010 uses it. |
 | [SU-010](./su-010-parse-and-display-boards.md) | Parse and display boards | Nothing yet. SU-011 uses it. |

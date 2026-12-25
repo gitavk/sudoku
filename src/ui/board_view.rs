@@ -38,6 +38,7 @@ impl Widget for BoardView {
         }
         let grid = centered(area, GRID_WIDTH, GRID_HEIGHT);
         draw_lines(buf, grid);
+        // in render, after `draw_lines(buf, grid);`
         for row in 0..9 {
             for col in 0..9 {
                 // REVERSED swaps foreground and background: visible on any theme

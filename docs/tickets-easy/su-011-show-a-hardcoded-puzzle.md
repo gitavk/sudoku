@@ -73,7 +73,7 @@ A `TestBackend` test checks digit text and the given-cell style. `just ci` is gr
 
    // `'_`: the impl does not need to name the lifetime
    impl Widget for BoardView<'_> {
-       // render: replace the cell loop from SU-008 with
+       // render: replace the cell loop from SU-008a with
        for row in 0..9 {
            for col in 0..9 {
                let cell = self.board.cells[row][col];

@@ -11,7 +11,7 @@ Add `app.rs` and `input.rs`: an `App` struct, an `Action` enum, a key-to-action 
 
 ## You see
 
-Same as before. This ticket exists for SU-008.
+Same as before. This ticket exists for SU-008a.
 
 ## Done when
 
@@ -97,7 +97,7 @@ Data flow from now on: event, then `Action` (what the user wants), then `App::up
 
    Declare it in `src/main.rs` too (`mod app;`).
 
-3. In `src/ui/mod.rs`, update `draw`: it takes `&App` (read-only). The name starts with `_` because it is not used yet; SU-008 uses it.
+3. In `src/ui/mod.rs`, update `draw`: it takes `&App` (read-only). The name starts with `_` because it is not used yet; SU-008a uses it.
 
    ```rust
    use crate::app::App;
