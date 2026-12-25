@@ -19,65 +19,26 @@ Unit tests for movement and clamping at all four edges. `just ci` is green.
 
 ## Solution
 
-Two parts. Part A is the code only: you check it by hand with `just run`. Part B adds the tests: you check them with `just test` and `just ci`. The files in Part A depend on each other, so the crate compiles at two checkpoints only: after step 2 and after step 4. Do not expect `just ci` to pass after step 1 or step 3.
+Two parts. Each part ends with a checkpoint: `just ci` is green and you see the result in `just run`. Inside a part, a step may not compile on its own because its files depend on each other. Run the checkpoint after the last step of the part, not before.
 
-### Part A. Code
+### Part A. Show the cursor
 
-1. In `src/input.rs`, update: add `Direction`, a new `Action` variant and the key arms.
-
-   ```rust
-   #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-   pub enum Direction {
-       Up,
-       Down,
-       Left,
-       Right,
-   }
-
-   // Action: add the variant
-   Move(Direction),
-
-   // from_key: add the arms before `_ => None`
-   KeyCode::Up | KeyCode::Char('k') => Some(Action::Move(Direction::Up)),
-   KeyCode::Down | KeyCode::Char('j') => Some(Action::Move(Direction::Down)),
-   KeyCode::Left | KeyCode::Char('h') => Some(Action::Move(Direction::Left)),
-   KeyCode::Right | KeyCode::Char('l') => Some(Action::Move(Direction::Right)),
-   ```
-
-2. In `src/app.rs`, update: add `Cursor` and put it into `App`.
+1. In `src/app.rs`, update: add `Cursor` and put it into `App`.
 
    ```rust
-   use crate::input::{Action, Direction};
-
    #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
    pub struct Cursor {
        pub row: usize,
        pub col: usize,
    }
 
-   impl Cursor {
-       // saturating_sub stops at 0, `min(8)` stops at the last index: no wrap, no underflow
-       pub fn step(&mut self, direction: Direction) {
-           match direction {
-               Direction::Up => self.row = self.row.saturating_sub(1),
-               Direction::Down => self.row = (self.row + 1).min(8),
-               Direction::Left => self.col = self.col.saturating_sub(1),
-               Direction::Right => self.col = (self.col + 1).min(8),
-           }
-       }
-   }
-
    // App: add the field
    pub cursor: Cursor,
-
-   // App::update: add the arm
-   Action::Move(direction) => self.cursor.step(direction),
    ```
 
-   Checkpoint: `just ci` and `just run`.
-   Nothing new is visible yet, so `just run` only checks that the grid still draws and `q` still quits.
+2. Draw it. These two files change together, because `BoardView` now needs a cursor.
 
-3. In `src/ui/board_view.rs`, update: the widget gets the cursor and paints every cell.
+   In `src/ui/board_view.rs`, update: the widget gets the cursor and paints every cell.
 
    ```rust
    use ratatui::style::{Modifier, Style};
@@ -109,17 +70,80 @@ Two parts. Part A is the code only: you check it by hand with `just run`. Part B
    }
    ```
 
-4. In `src/ui/mod.rs`, update `draw`: rename `_app` to `app` and build the widget:
+   In `src/ui/mod.rs`, update `draw`: rename `_app` to `app` and build the widget:
 
    ```rust
    frame.render_widget(BoardView { cursor: app.cursor }, inner);
    ```
 
-5. Check by hand: `just run`, move with arrows and `hjkl`. The highlight stops at all four borders and `q` still quits.
+3. In `src/ui/board_view.rs`, in the `tests` module: update the `render` helper to `BoardView { cursor: Cursor::default() }`, then add a render test:
 
-### Part B. Tests
+   ```rust
+   #[test]
+   fn cursor_cell_is_reversed() {
+       let mut terminal = Terminal::new(TestBackend::new(GRID_WIDTH, GRID_HEIGHT)).unwrap();
+       let cursor = Cursor { row: 1, col: 2 };
+       terminal
+           .draw(|frame| frame.render_widget(BoardView { cursor }, frame.area()))
+           .unwrap();
+       let buf = terminal.backend().buffer();
+       // cell (1, 2) text starts at x = 4*2+1, y = 2*1+1
+       assert!(buf[(9, 3)].style().add_modifier.contains(Modifier::REVERSED));
+       assert!(!buf[(1, 1)].style().add_modifier.contains(Modifier::REVERSED));
+   }
+   ```
 
-6. In `src/input.rs`, in the `tests` module:
+   Checkpoint: `just test board_view`, `just ci`, then `just run`. The top-left cell is highlighted and does not move yet. `q` still quits.
+
+### Part B. Move it
+
+4. Input and state change together, because `Action::Move` must be created and handled at the same time.
+
+   In `src/input.rs`, update: add `Direction`, a new `Action` variant and the key arms.
+
+   ```rust
+   #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+   pub enum Direction {
+       Up,
+       Down,
+       Left,
+       Right,
+   }
+
+   // Action: add the variant
+   Move(Direction),
+
+   // from_key: add the arms before `_ => None`
+   KeyCode::Up | KeyCode::Char('k') => Some(Action::Move(Direction::Up)),
+   KeyCode::Down | KeyCode::Char('j') => Some(Action::Move(Direction::Down)),
+   KeyCode::Left | KeyCode::Char('h') => Some(Action::Move(Direction::Left)),
+   KeyCode::Right | KeyCode::Char('l') => Some(Action::Move(Direction::Right)),
+   ```
+
+   In `src/app.rs`, update: import `Direction`, add `step` to `Cursor` and handle the action.
+
+   ```rust
+   use crate::input::{Action, Direction};
+
+   impl Cursor {
+       // saturating_sub stops at 0, `min(8)` stops at the last index: no wrap, no underflow
+       pub fn step(&mut self, direction: Direction) {
+           match direction {
+               Direction::Up => self.row = self.row.saturating_sub(1),
+               Direction::Down => self.row = (self.row + 1).min(8),
+               Direction::Left => self.col = self.col.saturating_sub(1),
+               Direction::Right => self.col = (self.col + 1).min(8),
+           }
+       }
+   }
+
+   // App::update: add the arm
+   Action::Move(direction) => self.cursor.step(direction),
+   ```
+
+5. Tests.
+
+   In `src/input.rs`, in the `tests` module:
 
    ```rust
    #[test]
@@ -132,7 +156,7 @@ Two parts. Part A is the code only: you check it by hand with `just run`. Part B
    }
    ```
 
-7. In `src/app.rs`, in the `tests` module:
+   In `src/app.rs`, in the `tests` module:
 
    ```rust
    #[test]
@@ -158,21 +182,4 @@ Two parts. Part A is the code only: you check it by hand with `just run`. Part B
    }
    ```
 
-8. In `src/ui/board_view.rs`, in the `tests` module: update the `render` helper to `BoardView { cursor: Cursor::default() }`, then add a render test:
-
-   ```rust
-   #[test]
-   fn cursor_cell_is_reversed() {
-       let mut terminal = Terminal::new(TestBackend::new(GRID_WIDTH, GRID_HEIGHT)).unwrap();
-       let cursor = Cursor { row: 1, col: 2 };
-       terminal
-           .draw(|frame| frame.render_widget(BoardView { cursor }, frame.area()))
-           .unwrap();
-       let buf = terminal.backend().buffer();
-       // cell (1, 2) text starts at x = 4*2+1, y = 2*1+1
-       assert!(buf[(9, 3)].style().add_modifier.contains(Modifier::REVERSED));
-       assert!(!buf[(1, 1)].style().add_modifier.contains(Modifier::REVERSED));
-   }
-   ```
-
-9. Check: `just test input`, `just test app`, `just test board_view`, then `just ci`.
+   Checkpoint: `just test input`, `just test app`, `just ci`, then `just run`. Move with arrows and `hjkl`: the highlight moves and stops at all four borders, and `q` still quits.
