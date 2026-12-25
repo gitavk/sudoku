@@ -1,7 +1,7 @@
 # SU-012: Enter and clear digits
 
 **Slice:** E. Play by hand  
-**Depends on:** [SU-011](./su-011-show-a-hardcoded-puzzle.md), [SU-008](./su-008-move-the-cursor.md)  
+**Depends on:** [SU-011](./su-011-show-a-hardcoded-puzzle.md), [SU-008b](./su-008b-move-the-cursor.md)  
 **Spec:** [features.md §1](../features.md)  
 **Rust concepts:** `&mut self` methods, returning `bool` or `Result` for rejected moves.
 

@@ -1,7 +1,7 @@
 # SU-009: Define `Cell` and `Board` types
 
 **Slice:** D. A real puzzle on screen  
-**Depends on:** [SU-008](./su-008-move-the-cursor.md)  
+**Depends on:** [SU-008b](./su-008b-move-the-cursor.md)  
 **Spec:** [architecture.md Data model](../architecture.md)  
 **Rust concepts:** Structs, `Option<u8>`, fixed-size arrays, derive macros.
 
