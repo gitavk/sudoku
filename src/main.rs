@@ -1,8 +1,6 @@
 use std::io::{self, stdout};
 
-mod app;
-mod input;
-mod ui;
+use sudoku::{app::App, input, ui};
 
 use ratatui::{
     Terminal,
@@ -12,8 +10,6 @@ use ratatui::{
         terminal::{EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode},
     },
 };
-
-use crate::app::App;
 
 fn restore_terminal() {
     let _ = execute!(stdout(), LeaveAlternateScreen);
