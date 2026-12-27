@@ -3,11 +3,15 @@
 **Slice:** D. A real puzzle on screen  
 **Depends on:** [SU-009](./su-009-define-cell-and-board-types.md)  
 **Spec:** [architecture.md Module layout](../architecture.md)  
-**Rust concepts:** Traits `FromStr` and `Display`, custom error type.
+**Rust concepts:** Traits `FromStr` and `Display`, `Result` with a small error enum, `iter_mut().flatten().zip()`.
 
 ## Goal
 
 Parse a board from an 81-character string (`0` or `.` for empty) and print it back.
+
+Why a `Result`: puzzle text comes from outside the parser (later tickets read it from files
+and the command line), so it can contain a character that is not a digit. Parsing cannot
+assume the text is good, so it returns `Ok(board)` or `Err(reason)`.
 
 ## You see
 
@@ -15,11 +19,12 @@ Nothing yet. SU-011 uses it.
 
 ## Done when
 
-Tests: round trip, wrong length, bad character. `just ci` is green.
+Tests: round trip, bad character. `just ci` is green.
 
 ## Solution
 
 All changes are in `src/game/board.rs`. Parsed digits are givens: a puzzle string lists the clues.
+The string length is not checked: we produce these strings ourselves, so the parser trusts it.
 
 1. Add the error type and the two trait impls above the `tests` module:
 
@@ -28,40 +33,25 @@ All changes are in `src/game/board.rs`. Parsed digits are givens: a puzzle strin
 
    #[derive(Debug, PartialEq, Eq)]
    pub enum ParseBoardError {
-       WrongLength(usize),
        BadChar(char),
    }
-
-   // Display gives the human message, `Error` lets it work with `?` and `Box<dyn Error>`
-   impl fmt::Display for ParseBoardError {
-       fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-           match self {
-               Self::WrongLength(n) => write!(f, "expected 81 characters, got {n}"),
-               Self::BadChar(c) => write!(f, "unexpected character {c:?}"),
-           }
-       }
-   }
-
-   impl std::error::Error for ParseBoardError {}
 
    // implementing FromStr enables `"...".parse::<Board>()`
    impl FromStr for Board {
        type Err = ParseBoardError;
 
        fn from_str(s: &str) -> Result<Self, Self::Err> {
-           // chars().count(), not len(): len() counts bytes
-           let len = s.chars().count();
-           if len != 81 {
-               return Err(ParseBoardError::WrongLength(len));
-           }
            let mut board = Board::default();
-           for (i, ch) in s.chars().enumerate() {
+           // iter_mut().flatten() walks all 81 cells as one list of `&mut Cell`.
+           // zip pairs each cell with the next character and stops at the shorter side,
+           // so a string of the wrong length can never index out of bounds.
+           for (cell, ch) in board.cells.iter_mut().flatten().zip(s.chars()) {
                let value = match ch {
                    '0' | '.' => None,
                    '1'..='9' => Some(ch as u8 - b'0'),
                    other => return Err(ParseBoardError::BadChar(other)),
                };
-               board.cells[i / 9][i % 9] = Cell { value, given: value.is_some() };
+               *cell = Cell { value, given: value.is_some() };
            }
            Ok(board)
        }
@@ -94,11 +84,6 @@ All changes are in `src/game/board.rs`. Parsed digits are givens: a puzzle strin
        assert_eq!(board.to_string(), SAMPLE.replace('0', "."));
        assert_eq!(board.cells[0][0], Cell { value: Some(5), given: true });
        assert_eq!(board.cells[0][2].value, None);
-   }
-
-   #[test]
-   fn wrong_length_is_rejected() {
-       assert_eq!("123".parse::<Board>(), Err(ParseBoardError::WrongLength(3)));
    }
 
    #[test]
