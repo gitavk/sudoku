@@ -1,3 +1,5 @@
+use std::{fmt, str::FromStr};
+
 // Copy: a Cell is tiny, so passing it around by value is simpler than references
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Cell {
@@ -13,9 +15,75 @@ pub struct Board {
     pub cells: [[Cell; 9]; 9],
 }
 
+#[derive(Debug, PartialEq, Eq)]
+pub enum ParseBoardError {
+    BadChar(char),
+}
+
+// implementing FromStr enables `"...".parse::<Board>()`
+impl FromStr for Board {
+    type Err = ParseBoardError;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        let mut board = Board::default();
+        // iter_mut().flatten() walks all 81 cells as one list of `&mut Cell`.
+        // zip pairs each cell with the next character and stops at the shorter side,
+        // so a string of the wrong length can never index out of bounds.
+        for (cell, ch) in board.cells.iter_mut().flatten().zip(s.chars()) {
+            let value = match ch {
+                '0' | '.' => None,
+                '1'..='9' => Some(ch as u8 - b'0'),
+                other => return Err(ParseBoardError::BadChar(other)),
+            };
+            *cell = Cell {
+                value,
+                given: value.is_some(),
+            };
+        }
+        Ok(board)
+    }
+}
+
+// implementing Display enables `board.to_string()` and `{}` in format strings
+impl fmt::Display for Board {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        for cell in self.cells.iter().flatten() {
+            match cell.value {
+                Some(d) => write!(f, "{d}")?,
+                None => write!(f, ".")?,
+            }
+        }
+        Ok(())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const SAMPLE: &str =
+        "530070000600195000098000060800060003400803001700020006060000280000419005000080079";
+
+    #[test]
+    fn parse_and_display_round_trip() {
+        let board: Board = SAMPLE.parse().unwrap();
+        // Display always prints '.', so compare with the '.' form of the input
+        assert_eq!(board.to_string(), SAMPLE.replace('0', "."));
+        assert_eq!(
+            board.cells[0][0],
+            Cell {
+                value: Some(5),
+                given: true
+            }
+        );
+        assert_eq!(board.cells[0][2].value, None);
+    }
+
+    #[test]
+    fn bad_character_is_rejected() {
+        let text = format!("{}x", "0".repeat(80));
+        assert_eq!(text.parse::<Board>(), Err(ParseBoardError::BadChar('x')));
+    }
 
     #[test]
     fn default_board_is_empty() {
