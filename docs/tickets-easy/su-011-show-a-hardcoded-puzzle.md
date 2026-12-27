@@ -3,7 +3,7 @@
 **Slice:** D. A real puzzle on screen  
 **Depends on:** [SU-010](./su-010-parse-and-display-boards.md), [SU-005](./su-005-draw-empty-grid.md)  
 **Spec:** [features.md §1](../features.md)  
-**Rust concepts:** Constants, `&'static str`, ratatui `Style`.
+**Rust concepts:** Constants, `&'static str`, ratatui `Style`, the `Error` trait.
 
 ## Goal
 
@@ -49,7 +49,9 @@ A `TestBackend` test checks digit text and the given-cell style. `just ci` is gr
 
    In the tests of `app.rs`, replace `App::default()` with `App::new(Board::default())`.
 
-3. In `src/main.rs`, update `main`: parse the puzzle at setup and turn a parse error into an `io::Error`, so no `unwrap` is needed in non-test code.
+3. In `src/main.rs`, update `main`: parse the puzzle at setup. `main` returns `io::Result<()>`, 
+so a parse error must become an `io::Error` for `?` to pass it on, and `io::Error::other` does that wrapping.
+This avoids `unwrap` in non-test code.
 
    ```rust
    use sudoku::game::{board::Board, puzzle::PUZZLE};
@@ -59,7 +61,26 @@ A `TestBackend` test checks digit text and the given-cell style. `just ci` is gr
    let mut app = App::new(board);
    ```
 
-4. In `src/ui/board_view.rs`, update: the widget borrows the board (`'a` says "the board must live at least as long as the widget") and paints digits.
+   Run `just check`. It does not compile: the compiler complains that `ParseBoardError` does not satisfy a bound involving the `Error` trait. `io::Error::other` accepts only types that implement `std::error::Error`, and ours has only `Debug` so far. The next step fixes it.
+
+4. In `src/game/board.rs`, update: make `ParseBoardError` a full error type. The `Error` trait requires `Debug` (already derived) and `Display`, a human-readable message. Add both next to the type:
+
+   ```rust
+   impl fmt::Display for ParseBoardError {
+       fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+           match self {
+               Self::BadChar(c) => write!(f, "unexpected character {c:?}"),
+           }
+       }
+   }
+
+   // empty body: the trait has default methods, `Display` + `Debug` are all it needs
+   impl std::error::Error for ParseBoardError {}
+   ```
+
+   Test: `ParseBoardError::BadChar('x').to_string()` equals `unexpected character 'x'`. `just check` compiles again.
+
+5. In `src/ui/board_view.rs`, update: the widget borrows the board (`'a` says "the board must live at least as long as the widget") and paints digits.
 
    ```rust
    use ratatui::style::Modifier;
@@ -107,7 +128,7 @@ A `TestBackend` test checks digit text and the given-cell style. `just ci` is gr
    frame.render_widget(BoardView { board: &app.board, cursor: app.cursor }, inner);
    ```
 
-5. Tests in `board_view.rs`. First fix the existing ones: where they build `BoardView { cursor }`, add a board, e.g. `let board = Board::default();` and `BoardView { board: &board, cursor }`. Then add:
+6. Tests in `board_view.rs`. First fix the existing ones: where they build `BoardView { cursor }`, add a board, e.g. `let board = Board::default();` and `BoardView { board: &board, cursor }`. Then add:
 
    ```rust
    #[test]
@@ -130,4 +151,4 @@ A `TestBackend` test checks digit text and the given-cell style. `just ci` is gr
    }
    ```
 
-6. Check: `just run` shows a real Sudoku with bold clues. `just ci`.
+7. Check: `just run` shows a real Sudoku with bold clues. `just ci`.
