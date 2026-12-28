@@ -10,5 +10,11 @@ pub fn draw(frame: &mut Frame, app: &App) {
     // `inner` is the area inside the border: the grid is centered there
     let inner = block.inner(frame.area());
     frame.render_widget(block, frame.area());
-    frame.render_widget(BoardView { cursor: app.cursor }, inner);
+    frame.render_widget(
+        BoardView {
+            board: &app.board,
+            cursor: app.cursor,
+        },
+        inner,
+    );
 }

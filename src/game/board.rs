@@ -20,6 +20,16 @@ pub enum ParseBoardError {
     BadChar(char),
 }
 
+impl fmt::Display for ParseBoardError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            Self::BadChar(c) => write!(f, "unexpected character {c:?}"),
+        }
+    }
+}
+
+impl std::error::Error for ParseBoardError {}
+
 // implementing FromStr enables `"...".parse::<Board>()`
 impl FromStr for Board {
     type Err = ParseBoardError;
@@ -94,6 +104,14 @@ mod tests {
                 .iter()
                 .flatten()
                 .all(|c| c.value.is_none() && !c.given)
+        );
+    }
+
+    #[test]
+    fn parse_error_has_a_readable_message() {
+        assert_eq!(
+            ParseBoardError::BadChar('x').to_string(),
+            "unexpected character 'x'"
         );
     }
 

@@ -1,4 +1,7 @@
-use crate::input::{Action, Direction};
+use crate::{
+    game::board::Board,
+    input::{Action, Direction},
+};
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Cursor {
@@ -18,14 +21,21 @@ impl Cursor {
     }
 }
 
-// `Default` gives `App::default()` and satisfies clippy's `new_without_default`
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct App {
     pub should_quit: bool,
     pub cursor: Cursor,
+    pub board: Board,
 }
 
 impl App {
+    pub fn new(board: Board) -> Self {
+        Self {
+            should_quit: false,
+            cursor: Cursor::default(),
+            board,
+        }
+    }
     // &mut self: the one method allowed to change the state
     pub fn update(&mut self, action: Action) {
         match action {
@@ -41,7 +51,7 @@ mod tests {
 
     #[test]
     fn quit_action_sets_the_flag() {
-        let mut app = App::default();
+        let mut app = App::new(Board::default());
         assert!(!app.should_quit);
         app.update(Action::Quit);
         assert!(app.should_quit);
@@ -62,7 +72,7 @@ mod tests {
 
     #[test]
     fn move_action_moves_the_cursor() {
-        let mut app = App::default();
+        let mut app = App::new(Board::default());
         app.update(Action::Move(Direction::Down));
         app.update(Action::Move(Direction::Right));
         assert_eq!(app.cursor, Cursor { row: 1, col: 1 });

@@ -5,9 +5,13 @@ use ratatui::{
     widgets::{Paragraph, Widget},
 };
 
-use crate::app::Cursor;
+use crate::{
+    app::Cursor,
+    game::board::{Board, Cell},
+};
 
-pub struct BoardView {
+pub struct BoardView<'a> {
+    pub board: &'a Board,
     pub cursor: Cursor,
 }
 
@@ -29,7 +33,7 @@ fn cell_pos(grid: Rect, row: usize, col: usize) -> (u16, u16) {
 }
 
 // a widget is a value that knows how to paint itself into a buffer
-impl Widget for BoardView {
+impl Widget for BoardView<'_> {
     fn render(self, area: Rect, buf: &mut Buffer) {
         // never draw a grid that does not fit
         if area.width < GRID_WIDTH || area.height < GRID_HEIGHT {
@@ -38,21 +42,31 @@ impl Widget for BoardView {
         }
         let grid = centered(area, GRID_WIDTH, GRID_HEIGHT);
         draw_lines(buf, grid);
-        // in render, after `draw_lines(buf, grid);`
         for row in 0..9 {
             for col in 0..9 {
-                // REVERSED swaps foreground and background: visible on any theme
-                let style = if (row, col) == (self.cursor.row, self.cursor.col) {
-                    Style::new().add_modifier(Modifier::REVERSED)
-                } else {
-                    Style::new()
+                let cell = self.board.cells[row][col];
+                let is_cursor = (row, col) == (self.cursor.row, self.cursor.col);
+                let text = match cell.value {
+                    Some(d) => format!(" {d} "),
+                    None => "   ".to_string(),
                 };
                 let (x, y) = cell_pos(grid, row, col);
-                // `set_string` clips to the buffer, so it never panics
-                buf.set_string(x, y, "   ", style);
+                buf.set_string(x, y, text, cell_style(cell, is_cursor));
             }
         }
     }
+}
+
+// one function decides the look of a cell; later tickets add rules here
+fn cell_style(cell: Cell, is_cursor: bool) -> Style {
+    let mut style = Style::new();
+    if cell.given {
+        style = style.add_modifier(Modifier::BOLD);
+    }
+    if is_cursor {
+        style = style.add_modifier(Modifier::REVERSED);
+    }
+    style
 }
 
 // saturating_sub: no u16 underflow when the area is smaller than the grid
@@ -147,10 +161,12 @@ mod tests {
 
     fn render(width: u16, height: u16) -> Buffer {
         let mut terminal = Terminal::new(TestBackend::new(width, height)).unwrap();
+        let board = Board::default();
         terminal
             .draw(|frame| {
                 frame.render_widget(
                     BoardView {
+                        board: &board,
                         cursor: Cursor::default(),
                     },
                     frame.area(),
@@ -164,8 +180,17 @@ mod tests {
     fn cursor_cell_is_reversed() {
         let mut terminal = Terminal::new(TestBackend::new(GRID_WIDTH, GRID_HEIGHT)).unwrap();
         let cursor = Cursor { row: 1, col: 2 };
+        let board = Board::default();
         terminal
-            .draw(|frame| frame.render_widget(BoardView { cursor }, frame.area()))
+            .draw(|frame| {
+                frame.render_widget(
+                    BoardView {
+                        board: &board,
+                        cursor,
+                    },
+                    frame.area(),
+                )
+            })
             .unwrap();
         let buf = terminal.backend().buffer();
         // cell (1, 2) text starts at x = 4*2+1, y = 2*1+1
@@ -220,5 +245,32 @@ mod tests {
     fn bigger_area_recenters_the_grid() {
         let buf = render(GRID_WIDTH + 4, GRID_HEIGHT + 2);
         assert_eq!(buf[(2, 1)].symbol(), "┏");
+    }
+
+    #[test]
+    fn digits_are_drawn_and_givens_are_bold() {
+        use crate::game::puzzle::PUZZLE;
+        let board: Board = PUZZLE.parse().unwrap();
+        // cursor far away, so it does not change the style under test
+        let cursor = Cursor { row: 8, col: 8 };
+        let mut terminal = Terminal::new(TestBackend::new(GRID_WIDTH, GRID_HEIGHT)).unwrap();
+        terminal
+            .draw(|f| {
+                f.render_widget(
+                    BoardView {
+                        board: &board,
+                        cursor,
+                    },
+                    f.area(),
+                )
+            })
+            .unwrap();
+        let buf = terminal.backend().buffer();
+        // cell (0,0) holds a 5: text " 5 " starts at x=1, the digit is at x=2
+        assert_eq!(buf[(2, 1)].symbol(), "5");
+        assert!(buf[(2, 1)].style().add_modifier.contains(Modifier::BOLD));
+        // cell (0,2) is empty: no digit, no bold
+        assert_eq!(buf[(10, 1)].symbol(), " ");
+        assert!(!buf[(10, 1)].style().add_modifier.contains(Modifier::BOLD));
     }
 }

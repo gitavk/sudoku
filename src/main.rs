@@ -1,6 +1,10 @@
 use std::io::{self, stdout};
 
-use sudoku::{app::App, input, ui};
+use sudoku::{
+    app::App,
+    game::{board::Board, puzzle::PUZZLE},
+    input, ui,
+};
 
 use ratatui::{
     Terminal,
@@ -59,6 +63,7 @@ fn main() -> io::Result<()> {
     // bind to `_guard`, not `_`: plain `_` drops the value at once
     let _guard = TerminalGuard::new()?;
     let mut terminal = Terminal::new(CrosstermBackend::new(stdout()))?;
-    let mut app = App::default();
+    let board: Board = PUZZLE.parse().map_err(io::Error::other)?;
+    let mut app = App::new(board);
     run(&mut terminal, &mut app)
 } // `_guard` drops here: on `q`, on any `?` return, and (via the hook) on panic
