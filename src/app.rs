@@ -41,6 +41,12 @@ impl App {
         match action {
             Action::Quit => self.should_quit = true,
             Action::Move(direction) => self.cursor.step(direction),
+            Action::Digit(d) => {
+                self.board.set(self.cursor.row, self.cursor.col, d);
+            }
+            Action::Clear => {
+                self.board.clear(self.cursor.row, self.cursor.col);
+            }
         }
     }
 }
@@ -56,6 +62,31 @@ mod tests {
         app.update(Action::Quit);
         assert!(app.should_quit);
     }
+
+    #[test]
+    fn digit_fills_empty_cell_but_not_a_given() {
+        use crate::game::puzzle::PUZZLE;
+        let mut app = App::new(PUZZLE.parse().unwrap());
+
+        // (0, 2) is empty
+        app.update(Action::Move(Direction::Right));
+        app.update(Action::Move(Direction::Right));
+        app.update(Action::Digit(4));
+        assert_eq!(app.board.cells[0][2].value, Some(4));
+
+        // (0, 1) is a given 3
+        app.update(Action::Move(Direction::Left));
+        app.update(Action::Digit(9));
+        assert_eq!(app.board.cells[0][1].value, Some(3));
+        app.update(Action::Clear);
+        assert_eq!(app.board.cells[0][1].value, Some(3));
+
+        // the entered digit can be cleared again
+        app.update(Action::Move(Direction::Right));
+        app.update(Action::Clear);
+        assert_eq!(app.board.cells[0][2].value, None);
+    }
+
     #[test]
     fn cursor_stops_at_all_four_edges() {
         let mut cursor = Cursor::default(); // (0, 0)

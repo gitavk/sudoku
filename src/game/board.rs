@@ -20,6 +20,33 @@ pub enum ParseBoardError {
     BadChar(char),
 }
 
+impl Cell {
+    // one place for "can the player edit this?"; SU-025 adds hinted cells here
+    pub fn is_locked(&self) -> bool {
+        self.given
+    }
+}
+
+impl Board {
+    pub fn set(&mut self, row: usize, col: usize, digit: u8) -> bool {
+        let cell = &mut self.cells[row][col];
+        if cell.is_locked() || !(1..=9).contains(&digit) {
+            return false;
+        }
+        cell.value = Some(digit);
+        true
+    }
+
+    pub fn clear(&mut self, row: usize, col: usize) -> bool {
+        let cell = &mut self.cells[row][col];
+        if cell.is_locked() {
+            return false;
+        }
+        cell.value = None;
+        true
+    }
+}
+
 impl fmt::Display for ParseBoardError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
@@ -87,6 +114,30 @@ mod tests {
             }
         );
         assert_eq!(board.cells[0][2].value, None);
+    }
+
+    #[test]
+    fn set_and_clear_an_empty_cell() {
+        let mut board = Board::default();
+        assert!(board.set(4, 4, 7));
+        assert_eq!(board.cells[4][4].value, Some(7));
+        assert!(board.clear(4, 4));
+        assert_eq!(board.cells[4][4].value, None);
+    }
+
+    #[test]
+    fn givens_cannot_change() {
+        let mut board: Board = SAMPLE.parse().unwrap();
+        assert!(!board.set(0, 0, 9));
+        assert!(!board.clear(0, 0));
+        assert_eq!(board.cells[0][0].value, Some(5));
+    }
+
+    #[test]
+    fn digit_out_of_range_is_rejected() {
+        let mut board = Board::default();
+        assert!(!board.set(0, 0, 0));
+        assert!(!board.set(0, 0, 10));
     }
 
     #[test]

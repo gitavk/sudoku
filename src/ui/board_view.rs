@@ -1,7 +1,7 @@
 use ratatui::{
     buffer::Buffer,
     layout::{Alignment, Rect},
-    style::{Modifier, Style},
+    style::{Color, Modifier, Style},
     widgets::{Paragraph, Widget},
 };
 
@@ -62,6 +62,8 @@ fn cell_style(cell: Cell, is_cursor: bool) -> Style {
     let mut style = Style::new();
     if cell.given {
         style = style.add_modifier(Modifier::BOLD);
+    } else if cell.value.is_some() {
+        style = style.fg(Color::Blue);
     }
     if is_cursor {
         style = style.add_modifier(Modifier::REVERSED);
@@ -174,6 +176,26 @@ mod tests {
             })
             .unwrap();
         terminal.backend().buffer().clone()
+    }
+
+    #[test]
+    fn entered_digits_are_blue_and_givens_are_not() {
+        let given = Cell {
+            value: Some(5),
+            given: true,
+        };
+        let entered = Cell {
+            value: Some(5),
+            given: false,
+        };
+        let empty = Cell {
+            value: None,
+            given: false,
+        };
+
+        assert_eq!(cell_style(entered, false).fg, Some(Color::Blue));
+        assert_eq!(cell_style(given, false).fg, None);
+        assert_eq!(cell_style(empty, false).fg, None);
     }
 
     #[test]
