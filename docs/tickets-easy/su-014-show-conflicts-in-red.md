@@ -11,11 +11,11 @@ Draw conflicting cells in an error color. Style priority from the architecture: 
 
 ## You see
 
-Two 5s in a row turn red.
+Two 5s in a row turn red. The cell under the cursor stays reversed instead of red, because the cursor has the higher priority.
 
 ## Done when
 
-A `TestBackend` test checks the style of a conflicting cell. `just ci` is green.
+A `TestBackend` test checks the style of a conflicting cell and of a non-conflicting one. A second test checks that the cursor wins over a conflict. `just ci` is green.
 
 ## Solution
 
@@ -65,7 +65,9 @@ All changes are in `src/ui/board_view.rs`. Instead of more `bool` arguments, `ce
    buf.set_string(x, y, text, cell_style(cell, marks));
    ```
 
-3. Test. The puzzle's first row already has a 5, so a second 5 in that row conflicts:
+3. Tests.
+   The puzzle's first row already has a 5, so a second 5 in that row conflicts.
+   The digit of cell `(row, col)` is at `x = 4 * col + 2`, `y = 2 * row + 1` (see `cell_pos`; the cell text is `" 5 "`, the digit is its middle character):
 
    ```rust
    #[test]
@@ -79,10 +81,23 @@ All changes are in `src/ui/board_view.rs`. Instead of more `bool` arguments, `ce
            .draw(|f| f.render_widget(BoardView { board: &board, cursor }, f.area()))
            .unwrap();
        let buf = terminal.backend().buffer();
-       assert_eq!(buf[(10, 1)].style().fg, Some(Color::Red)); // the new 5
-       assert_eq!(buf[(2, 1)].style().fg, Some(Color::Red)); // the given 5
-       assert_eq!(buf[(6, 1)].style().fg, None); // the 3 next to it
+       assert_eq!(buf[(10, 1)].style().fg, Some(Color::Red)); // the new 5 at (0, 2)
+       assert_eq!(buf[(2, 1)].style().fg, Some(Color::Red)); // the given 5 at (0, 0)
+       assert_ne!(buf[(6, 1)].style().fg, Some(Color::Red)); // the 3 at (0, 1)
+   }
+
+   #[test]
+   fn cursor_wins_over_conflict() {
+       let cell = Cell { value: Some(5), given: false };
+       let style = cell_style(cell, Marks { cursor: true, conflict: true });
+       assert!(style.add_modifier.contains(Modifier::REVERSED));
+       assert_ne!(style.fg, Some(Color::Red));
    }
    ```
 
-4. Check: `just run`, put a 5 next to the 5 in the first row: both turn red; clear it, they go back. `just ci`.
+   Why `Reset` and not `None`: a `Style` can leave a color "not set" (`None`), but a
+   `Buffer` stores resolved cells, so an unset color is stored as `Color::Reset` (the
+   terminal default). The SU-011 test compares `cell_style(...).fg` with `None` because
+   it calls the function directly and never reads a buffer.
+
+4. Check: `just run`, put a 5 next to the 5 in the first row: both turn red; clear it, they go back. Move the cursor onto one of the red 5s: it shows reversed, not red. `just ci`.
