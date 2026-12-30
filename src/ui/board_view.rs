@@ -7,12 +7,21 @@ use ratatui::{
 
 use crate::{
     app::Cursor,
-    game::board::{Board, Cell},
+    game::{
+        board::{Board, Cell},
+        rules::conflicts,
+    },
 };
 
 pub struct BoardView<'a> {
     pub board: &'a Board,
     pub cursor: Cursor,
+}
+
+#[derive(Clone, Copy, Default)]
+struct Marks {
+    cursor: bool,
+    conflict: bool,
 }
 
 pub const GRID_WIDTH: u16 = 37;
@@ -42,31 +51,38 @@ impl Widget for BoardView<'_> {
         }
         let grid = centered(area, GRID_WIDTH, GRID_HEIGHT);
         draw_lines(buf, grid);
+        let conflicts = conflicts(self.board);
         for row in 0..9 {
             for col in 0..9 {
                 let cell = self.board.cells[row][col];
-                let is_cursor = (row, col) == (self.cursor.row, self.cursor.col);
+                let marks = Marks {
+                    cursor: (row, col) == (self.cursor.row, self.cursor.col),
+                    conflict: conflicts.contains(&(row, col)),
+                };
                 let text = match cell.value {
                     Some(d) => format!(" {d} "),
                     None => "   ".to_string(),
                 };
                 let (x, y) = cell_pos(grid, row, col);
-                buf.set_string(x, y, text, cell_style(cell, is_cursor));
+                buf.set_string(x, y, text, cell_style(cell, marks));
             }
         }
     }
 }
 
 // one function decides the look of a cell; later tickets add rules here
-fn cell_style(cell: Cell, is_cursor: bool) -> Style {
+fn cell_style(cell: Cell, marks: Marks) -> Style {
     let mut style = Style::new();
     if cell.given {
         style = style.add_modifier(Modifier::BOLD);
     } else if cell.value.is_some() {
         style = style.fg(Color::Blue);
     }
-    if is_cursor {
+
+    if marks.cursor {
         style = style.add_modifier(Modifier::REVERSED);
+    } else if marks.conflict {
+        style = style.fg(Color::Red);
     }
     style
 }
@@ -193,9 +209,50 @@ mod tests {
             given: false,
         };
 
-        assert_eq!(cell_style(entered, false).fg, Some(Color::Blue));
-        assert_eq!(cell_style(given, false).fg, None);
-        assert_eq!(cell_style(empty, false).fg, None);
+        assert_eq!(cell_style(entered, Marks::default()).fg, Some(Color::Blue));
+        assert_eq!(cell_style(given, Marks::default()).fg, None);
+        assert_eq!(cell_style(empty, Marks::default()).fg, None);
+    }
+
+    #[test]
+    fn conflicting_cells_are_red() {
+        use crate::game::puzzle::PUZZLE;
+        let mut board: Board = PUZZLE.parse().unwrap();
+        board.set(0, 2, 5); // empty cell next to the given 5 at (0, 0)
+        let cursor = Cursor { row: 8, col: 8 };
+        let mut terminal = Terminal::new(TestBackend::new(GRID_WIDTH, GRID_HEIGHT)).unwrap();
+        terminal
+            .draw(|f| {
+                f.render_widget(
+                    BoardView {
+                        board: &board,
+                        cursor,
+                    },
+                    f.area(),
+                )
+            })
+            .unwrap();
+        let buf = terminal.backend().buffer();
+        assert_eq!(buf[(10, 1)].style().fg, Some(Color::Red)); // the new 5 at (0, 2)
+        assert_eq!(buf[(2, 1)].style().fg, Some(Color::Red)); // the given 5 at (0, 0)
+        assert_ne!(buf[(6, 1)].style().fg, Some(Color::Red)); // the 3 at (0, 1)
+    }
+
+    #[test]
+    fn cursor_wins_over_conflict() {
+        let cell = Cell {
+            value: Some(5),
+            given: false,
+        };
+        let style = cell_style(
+            cell,
+            Marks {
+                cursor: true,
+                conflict: true,
+            },
+        );
+        assert!(style.add_modifier.contains(Modifier::REVERSED));
+        assert_ne!(style.fg, Some(Color::Red));
     }
 
     #[test]
