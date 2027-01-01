@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use ratatui::{
     buffer::Buffer,
     layout::{Alignment, Rect},
@@ -9,7 +11,7 @@ use crate::{
     app::Cursor,
     game::{
         board::{Board, Cell},
-        rules::conflicts,
+        rules::{conflicts, peers},
     },
 };
 
@@ -22,6 +24,7 @@ pub struct BoardView<'a> {
 struct Marks {
     cursor: bool,
     conflict: bool,
+    peer: bool,
 }
 
 pub const GRID_WIDTH: u16 = 37;
@@ -52,12 +55,14 @@ impl Widget for BoardView<'_> {
         let grid = centered(area, GRID_WIDTH, GRID_HEIGHT);
         draw_lines(buf, grid);
         let conflicts = conflicts(self.board);
+        let peers: HashSet<(usize, usize)> = peers(self.cursor.row, self.cursor.col).collect();
         for row in 0..9 {
             for col in 0..9 {
                 let cell = self.board.cells[row][col];
                 let marks = Marks {
                     cursor: (row, col) == (self.cursor.row, self.cursor.col),
                     conflict: conflicts.contains(&(row, col)),
+                    peer: peers.contains(&(row, col)),
                 };
                 let text = match cell.value {
                     Some(d) => format!(" {d} "),
@@ -83,6 +88,8 @@ fn cell_style(cell: Cell, marks: Marks) -> Style {
         style = style.add_modifier(Modifier::REVERSED);
     } else if marks.conflict {
         style = style.fg(Color::Red);
+    } else if marks.peer {
+        style = style.bg(Color::DarkGray);
     }
     style
 }
@@ -249,6 +256,7 @@ mod tests {
             Marks {
                 cursor: true,
                 conflict: true,
+                peer: true,
             },
         );
         assert!(style.add_modifier.contains(Modifier::REVERSED));
@@ -285,6 +293,37 @@ mod tests {
                 .add_modifier
                 .contains(Modifier::REVERSED)
         );
+    }
+
+    #[test]
+    fn peers_are_highlighted() {
+        use crate::game::puzzle::PUZZLE;
+        let board: Board = PUZZLE.parse().unwrap();
+        let cursor = Cursor { row: 4, col: 4 };
+        let mut terminal = Terminal::new(TestBackend::new(GRID_WIDTH, GRID_HEIGHT)).unwrap();
+        terminal
+            .draw(|f| {
+                f.render_widget(
+                    BoardView {
+                        board: &board,
+                        cursor,
+                    },
+                    f.area(),
+                )
+            })
+            .unwrap();
+        let buf = terminal.backend().buffer();
+        // cell (row, col) has its text at x = 4*col+1.., y = 2*row+1
+        assert_eq!(buf[(2, 9)].style().bg, Some(Color::DarkGray)); // row: (4, 0)
+        assert_eq!(buf[(18, 1)].style().bg, Some(Color::DarkGray)); // column: (0, 4)
+        assert_eq!(buf[(14, 7)].style().bg, Some(Color::DarkGray)); // box: (3, 3)
+        assert!(
+            buf[(18, 9)]
+                .style()
+                .add_modifier
+                .contains(Modifier::REVERSED)
+        ); // cursor
+        assert_eq!(buf[(2, 1)].style().bg, Some(Color::Reset)); // (0, 0) is outside
     }
 
     #[test]

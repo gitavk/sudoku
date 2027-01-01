@@ -35,6 +35,14 @@ fn units() -> Vec<[(usize, usize); 9]> {
     units
 }
 
+// `impl Iterator`: return a lazy iterator without naming its long type
+// `move`: the closure keeps its own copy of row and col
+pub fn peers(row: usize, col: usize) -> impl Iterator<Item = (usize, usize)> {
+    (0..81).map(|i| (i / 9, i % 9)).filter(move |&(r, c)| {
+        (r, c) != (row, col) && (r == row || c == col || (r / 3 == row / 3 && c / 3 == col / 3))
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -71,5 +79,14 @@ mod tests {
         assert!(conflicts(&Board::default()).is_empty());
         // same digit in different units is fine
         assert!(conflicts(&board_with(&[(0, 0, 5), (4, 4, 5)])).is_empty());
+    }
+
+    #[test]
+    fn every_cell_has_twenty_peers() {
+        // corner, edge, center
+        for (row, col) in [(0, 0), (0, 4), (4, 4)] {
+            assert_eq!(peers(row, col).count(), 20);
+            assert!(!peers(row, col).any(|p| p == (row, col)));
+        }
     }
 }
