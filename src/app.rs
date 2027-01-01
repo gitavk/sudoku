@@ -1,5 +1,5 @@
 use crate::{
-    game::board::Board,
+    game::Game,
     input::{Action, Direction},
 };
 
@@ -25,15 +25,15 @@ impl Cursor {
 pub struct App {
     pub should_quit: bool,
     pub cursor: Cursor,
-    pub board: Board,
+    pub game: Game,
 }
 
 impl App {
-    pub fn new(board: Board) -> Self {
+    pub fn new(game: Game) -> Self {
         Self {
             should_quit: false,
             cursor: Cursor::default(),
-            board,
+            game,
         }
     }
     // &mut self: the one method allowed to change the state
@@ -42,10 +42,10 @@ impl App {
             Action::Quit => self.should_quit = true,
             Action::Move(direction) => self.cursor.step(direction),
             Action::Digit(d) => {
-                self.board.set(self.cursor.row, self.cursor.col, d);
+                self.game.board.set(self.cursor.row, self.cursor.col, d);
             }
             Action::Clear => {
-                self.board.clear(self.cursor.row, self.cursor.col);
+                self.game.board.clear(self.cursor.row, self.cursor.col);
             }
         }
     }
@@ -55,9 +55,11 @@ impl App {
 mod tests {
     use super::*;
 
+    use crate::game::{board::Board, puzzle::SOLUTION};
+
     #[test]
     fn quit_action_sets_the_flag() {
-        let mut app = App::new(Board::default());
+        let mut app = App::new(Game::new(Board::default(), Board::default()));
         assert!(!app.should_quit);
         app.update(Action::Quit);
         assert!(app.should_quit);
@@ -66,25 +68,28 @@ mod tests {
     #[test]
     fn digit_fills_empty_cell_but_not_a_given() {
         use crate::game::puzzle::PUZZLE;
-        let mut app = App::new(PUZZLE.parse().unwrap());
+        let mut app = App::new(Game::new(
+            PUZZLE.parse().unwrap(),
+            SOLUTION.parse().unwrap(),
+        ));
 
         // (0, 2) is empty
         app.update(Action::Move(Direction::Right));
         app.update(Action::Move(Direction::Right));
         app.update(Action::Digit(4));
-        assert_eq!(app.board.cells[0][2].value, Some(4));
+        assert_eq!(app.game.board.cells[0][2].value, Some(4));
 
         // (0, 1) is a given 3
         app.update(Action::Move(Direction::Left));
         app.update(Action::Digit(9));
-        assert_eq!(app.board.cells[0][1].value, Some(3));
+        assert_eq!(app.game.board.cells[0][1].value, Some(3));
         app.update(Action::Clear);
-        assert_eq!(app.board.cells[0][1].value, Some(3));
+        assert_eq!(app.game.board.cells[0][1].value, Some(3));
 
         // the entered digit can be cleared again
         app.update(Action::Move(Direction::Right));
         app.update(Action::Clear);
-        assert_eq!(app.board.cells[0][2].value, None);
+        assert_eq!(app.game.board.cells[0][2].value, None);
     }
 
     #[test]
@@ -103,7 +108,7 @@ mod tests {
 
     #[test]
     fn move_action_moves_the_cursor() {
-        let mut app = App::new(Board::default());
+        let mut app = App::new(Game::new(Board::default(), Board::default()));
         app.update(Action::Move(Direction::Down));
         app.update(Action::Move(Direction::Right));
         assert_eq!(app.cursor, Cursor { row: 1, col: 1 });

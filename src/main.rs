@@ -2,7 +2,11 @@ use std::io::{self, stdout};
 
 use sudoku::{
     app::App,
-    game::{board::Board, puzzle::PUZZLE},
+    game::{
+        Game,
+        board::Board,
+        puzzle::{PUZZLE, SOLUTION},
+    },
     input, ui,
 };
 
@@ -64,6 +68,7 @@ fn main() -> io::Result<()> {
     let _guard = TerminalGuard::new()?;
     let mut terminal = Terminal::new(CrosstermBackend::new(stdout()))?;
     let board: Board = PUZZLE.parse().map_err(io::Error::other)?;
-    let mut app = App::new(board);
+    let solution: Board = SOLUTION.parse().map_err(io::Error::other)?;
+    let mut app = App::new(Game::new(board, solution));
     run(&mut terminal, &mut app)
 } // `_guard` drops here: on `q`, on any `?` return, and (via the hook) on panic
