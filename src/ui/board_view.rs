@@ -25,6 +25,7 @@ struct Marks {
     cursor: bool,
     conflict: bool,
     peer: bool,
+    same_digit: bool,
 }
 
 pub const GRID_WIDTH: u16 = 37;
@@ -56,6 +57,7 @@ impl Widget for BoardView<'_> {
         draw_lines(buf, grid);
         let conflicts = conflicts(self.board);
         let peers: HashSet<(usize, usize)> = peers(self.cursor.row, self.cursor.col).collect();
+        let selected = self.board.cells[self.cursor.row][self.cursor.col].value;
         for row in 0..9 {
             for col in 0..9 {
                 let cell = self.board.cells[row][col];
@@ -63,6 +65,7 @@ impl Widget for BoardView<'_> {
                     cursor: (row, col) == (self.cursor.row, self.cursor.col),
                     conflict: conflicts.contains(&(row, col)),
                     peer: peers.contains(&(row, col)),
+                    same_digit: selected.is_some() && cell.value == selected,
                 };
                 let text = match cell.value {
                     Some(d) => format!(" {d} "),
@@ -88,6 +91,8 @@ fn cell_style(cell: Cell, marks: Marks) -> Style {
         style = style.add_modifier(Modifier::REVERSED);
     } else if marks.conflict {
         style = style.fg(Color::Red);
+    } else if marks.same_digit {
+        style = style.bg(Color::Yellow).fg(Color::Black);
     } else if marks.peer {
         style = style.bg(Color::DarkGray);
     }
@@ -257,10 +262,35 @@ mod tests {
                 cursor: true,
                 conflict: true,
                 peer: true,
+                same_digit: true,
             },
         );
         assert!(style.add_modifier.contains(Modifier::REVERSED));
         assert_ne!(style.fg, Some(Color::Red));
+    }
+
+    #[test]
+    fn cells_with_the_selected_digit_are_highlighted() {
+        use crate::game::puzzle::PUZZLE;
+        let board: Board = PUZZLE.parse().unwrap();
+        let cursor = Cursor { row: 0, col: 0 };
+        let mut terminal = Terminal::new(TestBackend::new(GRID_WIDTH, GRID_HEIGHT)).unwrap();
+        terminal
+            .draw(|f| {
+                f.render_widget(
+                    BoardView {
+                        board: &board,
+                        cursor,
+                    },
+                    f.area(),
+                )
+            })
+            .unwrap();
+        let buf = terminal.backend().buffer();
+        // (1, 5): x = 4*5+1+1 = 22, y = 2*1+1 = 3
+        assert_eq!(buf[(22, 3)].style().bg, Some(Color::Yellow));
+        // (1, 0) holds a 6 and is a peer: peer color, not the digit color
+        assert_eq!(buf[(2, 3)].style().bg, Some(Color::DarkGray));
     }
 
     #[test]
